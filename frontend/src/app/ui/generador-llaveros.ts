@@ -99,10 +99,17 @@ function fuenteCss(id: string) {
           <h3 class="mb-2.5 text-sm">Estilo</h3>
           <div class="chips" role="group" aria-label="Estilo">
             <button class="chip" [class.on]="p().estilo === 'capas'" (click)="cambiar('estilo', 'capas')">Letras encima</button>
+            <button class="chip" [class.on]="p().estilo === 'embutido'" (click)="cambiar('estilo', 'embutido')">Embutido</button>
             <button class="chip" [class.on]="p().estilo === 'grabado'" (click)="cambiar('estilo', 'grabado')">Grabado</button>
           </div>
-          <p class="mt-1.5 text-xs text-tenue">{{ p().estilo === 'capas' ? 'Dos piezas: la base y las letras, que se pegan encima (pueden ser de otro color o material).' : 'Una pieza: las letras se graban y la silueta se corta.' }}</p>
+          <p class="mt-1.5 text-xs text-tenue">{{ textoEstilo() }}</p>
           @if (p().estilo === 'capas') {
+            <label class="mt-2.5 flex items-start gap-2 text-sm">
+              <input type="checkbox" class="mt-0.5" [ngModel]="p().unir" (ngModelChange)="cambiar('unir', $event)">
+              <span>Letras unidas en una sola pieza <span class="block text-xs text-tenue">Une letras sueltas, acentos y puntos con puentes finos, y la base lleva marcada la guía de dónde van.</span></span>
+            </label>
+          }
+          @if (p().estilo !== 'grabado') {
             <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Color de las letras en la vista">
               @for (c of colores; track c.id) {
                 <button class="size-7 rounded-full border-2 transition-transform" [style.background]="c.id" [class]="p().colorLetras === c.id ? 'scale-110 border-marca' : 'border-linea'" (click)="cambiar('colorLetras', c.id)" [title]="c.nombre" [attr.aria-label]="'Letras ' + c.nombre"></button>
@@ -183,7 +190,7 @@ function fuenteCss(id: string) {
           <p class="flex items-start gap-2 rounded-xl bg-warn-suave px-3.5 py-2.5 text-sm text-warn"><app-icono class="mt-0.5" nombre="alerta" />{{ a().noCaben.length }} piezas no caben en esta hoja.</p>
         }
         @if (vistaHoja(); as v) {
-          <div class="overflow-hidden rounded-xl border border-linea bg-superficie-2 p-2 [&_.hoja]:fill-superficie [&_.hoja]:stroke-linea [&_.hoja]:[stroke-width:1] [&_.piezas]:fill-acento-suave [&_.piezas]:stroke-acento-2 [&_.piezas]:[stroke-width:.5] [&_.grabado]:fill-tinta [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[360px] [&_svg]:w-full"
+          <div class="overflow-hidden rounded-xl border border-linea bg-superficie-2 p-2 [&_.hoja]:fill-superficie [&_.hoja]:stroke-linea [&_.hoja]:[stroke-width:1] [&_.piezas]:fill-acento-suave [&_.piezas]:stroke-acento-2 [&_.piezas]:[stroke-width:.5] [&_.grabado]:fill-tinta [&_.marcado]:stroke-[#2f6fd6] [&_.marcado]:[stroke-width:.35] [&_svg]:block [&_svg]:h-auto [&_svg]:max-h-[360px] [&_svg]:w-full"
             [innerHTML]="v" role="img" [attr.aria-label]="'Piezas acomodadas en la hoja ' + (hojaVista() + 1)"></div>
         }
         <div class="flex flex-col gap-3 rounded-xl bg-superficie-2 p-3.5 sm:flex-row sm:items-center">
@@ -192,12 +199,28 @@ function fuenteCss(id: string) {
               <button class="chip" [class.on]="formato() === 'svg'" (click)="formato.set('svg')">SVG</button>
               <button class="chip" [class.on]="formato() === 'dxf'" (click)="formato.set('dxf')">DXF</button>
             </div>
-            <p class="mt-1.5 text-xs text-tenue">En milímetros. Rojo es corte{{ p().estilo === 'grabado' ? ' y negro es grabado' : '' }}.{{ p().estilo === 'capas' ? ' Bases y letras van en archivos separados.' : '' }}</p>
+            <p class="mt-1.5 text-xs text-tenue">En milímetros. Rojo es corte{{ p().estilo === 'grabado' ? ' y negro es grabado' : '' }}{{ p().estilo === 'capas' && p().unir ? ', azul es marcado (guía, con poca potencia)' : '' }}.{{ p().estilo !== 'grabado' ? ' Bases y letras van en archivos separados.' : '' }}</p>
           </div>
           <button class="btn pri min-h-11 px-5" (click)="descargar()" [disabled]="!!r().errores.length || !a().hojas.length">
             <app-icono nombre="descargar" />Descargar {{ a().hojas.length > 1 ? a().hojas.length + ' archivos' : 'archivo' }}
           </button>
         </div>
+        @if (p().estilo !== 'grabado') {
+          <details class="group rounded-xl border border-linea px-3.5 py-2.5">
+            <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">Cómo armarlos fácil<app-icono class="text-tenue transition-transform group-open:rotate-180" nombre="abajo" /></summary>
+            <ul class="mt-2 grid gap-1.5 text-sm text-tenue">
+              @if (p().estilo === 'capas') {
+                <li>• Corta la capa azul (marcado) con poca potencia o mucha velocidad: es la guía de dónde va cada nombre y queda tapada al pegarlo.</li>
+                <li>• Antes de cortar las letras, pon adhesivo en hoja (tipo 3M 468MP) por detrás del material; después solo despegas y pegas.</li>
+                <li>• Si no tienes adhesivo, levanta el nombre con cinta de transferencia o masking, pon pegamento y colócalo sobre la guía.</li>
+              } @else {
+                <li>• El fondo y el marco van en el mismo material; las letras, del mismo grosor, en otro color.</li>
+                <li>• Pega el marco sobre el fondo y mete las letras a presión. Los centros de las letras (de la o, la a…) salen del marco: regrésalos a su lugar.</li>
+                <li>• Si entran muy flojas, baja el kerf; si no entran, súbelo de 0.02 en 0.02 mm.</li>
+              }
+            </ul>
+          </details>
+        }
         <ng-content select="[bajo-descarga]" />
       </section>
     </div>
@@ -290,7 +313,15 @@ export class GeneradorLlaveros implements OnInit {
   nombreHoja(i: number) {
     const a = this.a(), h = a.hojas[i];
     const n = a.hojas.slice(0, i + 1).filter((x) => x.grupo === h.grupo).length;
-    return this.p().estilo === 'capas' ? `${h.grupo === 'base' ? 'Bases' : 'Letras'} ${n}` : `Hoja ${n}`;
+    return this.p().estilo !== 'grabado' ? `${h.grupo === 'base' ? 'Bases' : 'Letras'} ${n}` : `Hoja ${n}`;
+  }
+
+  textoEstilo() {
+    switch (this.p().estilo) {
+      case 'capas': return 'Dos piezas: la base y las letras, que se pegan encima (pueden ser de otro color o material).';
+      case 'embutido': return 'Tres piezas: fondo, marco con el nombre calado y letras que entran al ras. Doble grosor, sin alinear nada.';
+      default: return 'Una pieza: las letras se graban y la silueta se corta.';
+    }
   }
 
   descripcion() { return descripcionLlaveros(this.p(), this.r()); }

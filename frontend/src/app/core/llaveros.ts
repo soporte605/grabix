@@ -3,7 +3,8 @@
  *
  * Las letras salen de la fuente (opentype.js) y se convierten en polígonos; la base se arma
  * con operaciones de polígonos (Clipper): silueta que sigue las letras, rectángulo, óvalo o círculo,
- * más la argolla con su agujero. Dos estilos: letras encima (dos piezas que se pegan) o grabadas.
+ * más la argolla con su agujero. Tres estilos: letras encima (soldadas en una pieza, con guía marcada en la base),
+ * embutidas (fondo + marco calado + letras al ras) o grabadas.
  */
 import ClipperLib from 'clipper-lib';
 import type { Font } from 'opentype.js';
@@ -11,7 +12,7 @@ import type { Font } from 'opentype.js';
 export type Pt = [number, number];
 export interface Forma { contorno: Pt[]; agujeros: Pt[][] }
 export type FormaLlavero = 'silueta' | 'rectangulo' | 'ovalo' | 'circulo';
-export type EstiloLlavero = 'capas' | 'grabado';
+export type EstiloLlavero = 'capas' | 'embutido' | 'grabado';
 export type Argolla = 'izquierda' | 'arriba' | 'ninguna';
 
 export interface ParamsLlavero {
@@ -20,6 +21,8 @@ export interface ParamsLlavero {
   fuente: string;
   forma: FormaLlavero;
   estilo: EstiloLlavero;
+  /** Letras encima: unir letras, acentos y puntos en una sola pieza. */
+  unir: boolean;
   /** Alto de las letras (de lo más alto a lo más bajo del texto). */
   alto: number;
   /** Ancho máximo de las letras; si el nombre es largo se reduce. */
@@ -81,7 +84,7 @@ export const HOJAS_LLAVERO: { nombre: string; ancho: number; alto: number }[] = 
 ];
 
 export const PARAMS_LLAVERO: ParamsLlavero = {
-  nombres: 'Sofía\nMateo\nValentina', fuente: 'pacifico', forma: 'silueta', estilo: 'capas',
+  nombres: 'Sofía\nMateo\nValentina', fuente: 'pacifico', forma: 'silueta', estilo: 'capas', unir: true,
   alto: 16, anchoMax: 60, margen: 3, argolla: 'izquierda', agujero: 4.5,
   material: 'mdf', grosor: 3, grosorLetras: 3, colorLetras: '#f4f1ea', kerf: 0.15,
   hojaAncho: 300, hojaAlto: 200, separacion: 2,
@@ -184,6 +187,75 @@ function rectRedondo(x: number, y: number, w: number, h: number, r: number): Pt[
   return out;
 }
 
+function rect(x: number, y: number, w: number, h: number): Pt[] {
+  return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+}
+
+/** Dónde cruza una línea los anillos: eje 1 = línea horizontal y = v (da las x); eje 0 = vertical x = v (da las y). */
+function cortes(r: Pt[][], v: number, eje: 0 | 1): number[] {
+  const out: number[] = [], o = 1 - eje;
+  for (const a of r) for (let i = 0; i < a.length; i++) {
+    const p = a[i], q = a[(i + 1) % a.length];
+    if ((p[eje] <= v) !== (q[eje] <= v)) out.push(p[o] + ((v - p[eje]) / (q[eje] - p[eje])) * (q[o] - p[o]));
+  }
+  return out.sort((x, y) => x - y);
+}
+
+/**
+ * Suelda las letras en una sola pieza: las engorda un poco y agrega puentes finos
+ * hacia las que no se tocan (letras sueltas, acentos, puntos de la i, palabras separadas).
+ */
+export function soldar(letras: Pt[][], H: number): Pt[][] {
+  let r = desplazar(letras, Math.min(0.45, Math.max(0.25, H * 0.02)));
+  const g = Math.max(1.2, H * 0.1);
+  for (let vuelta = 0; vuelta < 60; vuelta++) {
+    const comps = formas(r).map((f) => ({ an: [f.contorno, ...f.agujeros], b: caja([f.contorno]), a: Math.abs(area(f.contorno)) })).sort((x, y) => y.a - x.a);
+    if (comps.length <= 1) break;
+    const main = comps[0];
+    const puentes: Pt[][] = [];
+    // Una por vuelta: la más cercana a la pieza principal, para que el puente no cruce otras letras.
+    const dist = (c: (typeof comps)[number]) => Math.max(0, c.b.x0 - main.b.x1, main.b.x0 - c.b.x1) + Math.max(0, c.b.y0 - main.b.y1, main.b.y0 - c.b.y1);
+    const c = comps.slice(1).reduce((x, y) => (dist(y) < dist(x) ? y : x));
+    {
+      const solape = Math.min(c.b.x1, main.b.x1) - Math.max(c.b.x0, main.b.x0);
+      let hecho = false;
+      if (solape > c.b.w * 0.4) {
+        // Encima o debajo (acentos, puntos): puente vertical.
+        const w = Math.min(1.6, Math.max(0.9, c.b.w * 0.5));
+        const x = (Math.max(c.b.x0, main.b.x0) + Math.min(c.b.x1, main.b.x1)) / 2;
+        const ym = cortes(main.an, x, 0), yc = cortes(c.an, x, 0);
+        const cy = (c.b.y0 + c.b.y1) / 2;
+        const bajo = ym.filter((y) => y < cy), sobre = ym.filter((y) => y > cy);
+        if (yc.length && bajo.length) { const y1 = Math.max(...bajo), y2 = Math.min(...yc); puentes.push(rect(x - w / 2, y1 - 0.5, w, y2 - y1 + 1)); hecho = true; }
+        else if (yc.length && sobre.length) { const y1 = Math.min(...sobre), y2 = Math.max(...yc); puentes.push(rect(x - w / 2, y2 - 0.5, w, y1 - y2 + 1)); hecho = true; }
+      } else {
+        // A un lado (letras sueltas o palabras): puente horizontal donde las dos tienen material.
+        const izq = c.b.x0 + c.b.x1 < main.b.x0 + main.b.x1;
+        const y0 = Math.max(c.b.y0, main.b.y0), y1 = Math.min(c.b.y1, main.b.y1);
+        for (const f of [0.45, 0.3, 0.6, 0.2, 0.75]) {
+          if (y1 <= y0) break;
+          const y = y0 + (y1 - y0) * f;
+          const xm = cortes(main.an, y, 1), xc = cortes(c.an, y, 1);
+          if (!xm.length || !xc.length) continue;
+          const xa = izq ? Math.max(...xc) : Math.max(...xm.filter((x) => x < Math.min(...xc)), -Infinity);
+          const xb = izq ? Math.min(...xm.filter((x) => x > xa), Infinity) : Math.min(...xc);
+          if (!Number.isFinite(xa) || !Number.isFinite(xb) || xb <= xa) continue;
+          puentes.push(rect(xa - 0.5, y - g / 2, xb - xa + 1, g));
+          hecho = true;
+          break;
+        }
+      }
+      if (!hecho) {
+        // Último recurso: barra entre los centros.
+        const ax = (c.b.x0 + c.b.x1) / 2, bx = (main.b.x0 + main.b.x1) / 2, y = H * 0.42;
+        puentes.push(rect(Math.min(ax, bx), y - g / 2, Math.abs(bx - ax) + 0.01, g), rect(ax - g / 2, Math.min(y, (c.b.y0 + c.b.y1) / 2), g, Math.abs((c.b.y0 + c.b.y1) / 2 - y) + 0.01));
+      }
+    }
+    r = unir(r, puentes);
+  }
+  return r;
+}
+
 /** Contornos de un texto (en unidades de la fuente escaladas a `tam`), con Y hacia abajo como en la fuente. */
 function anillosTexto(font: Font, texto: string, tam: number): Pt[][] {
   const out: Pt[][] = [];
@@ -224,13 +296,18 @@ export interface Llavero {
   corteLetras: Pt[][];
   /** Letras sin kerf, para grabar. */
   grabado: Pt[][];
+  /** Embutido: marco con las letras caladas (va sobre la base). */
+  marco: Forma[];
+  corteMarco: Pt[][];
+  /** Guía marcada en la base, un poco más chica que las letras para que quede tapada. */
+  guia: Pt[][];
   ancho: number;
   alto: number;
   /** Centro del agujero (para poner la argolla en 3D). */
   argolla: { x: number; y: number; r: number; arriba: boolean } | null;
 }
 
-export interface PiezaLlavero { nombre: string; grupo: 'base' | 'letras'; corte: Pt[][]; grabado: Pt[][]; ancho: number; alto: number; area: number; perimetro: number }
+export interface PiezaLlavero { nombre: string; grupo: 'base' | 'letras'; corte: Pt[][]; grabado: Pt[][]; marcado: Pt[][]; ancho: number; alto: number; area: number; perimetro: number }
 
 export interface ResultadoLlaveros {
   llaveros: Llavero[];
@@ -288,12 +365,17 @@ function unLlavero(font: Font, texto: string, p: ParamsLlavero): Llavero | null 
   const k = Math.max(0, +p.kerf || 0) / 2;
   const bb = caja(base);
   const mover = (r: Pt[][]) => r.map((a) => a.map(([x, y]) => [x - bb.x0, y - bb.y0] as Pt));
-  const baseN = mover(base), letrasN = mover(letras);
+  // Letras encima (si se pide) y embutidas salen soldadas en una pieza.
+  const soldadas = p.estilo === 'embutido' || (p.estilo === 'capas' && p.unir !== false);
+  const baseN = mover(base), letrasN = mover(letras), piezaLetras = soldadas ? soldar(letrasN, H) : letrasN;
   if (argolla) { argolla.x -= bb.x0; argolla.y -= bb.y0; }
+  const marco = p.estilo === 'embutido' ? restar(baseN, piezaLetras) : [];
   return {
     texto, argolla,
-    base: formas(baseN), letras: formas(letrasN),
-    corteBase: desplazar(baseN, k), corteLetras: desplazar(letrasN, k), grabado: letrasN,
+    base: formas(baseN), letras: formas(p.estilo === 'grabado' ? letrasN : piezaLetras),
+    corteBase: desplazar(baseN, k), corteLetras: desplazar(piezaLetras, k), grabado: letrasN,
+    marco: formas(marco), corteMarco: desplazar(marco, k),
+    guia: p.estilo === 'capas' ? desplazar(piezaLetras, -0.5) : [],
     ancho: bb.w, alto: bb.h,
   };
 }
@@ -314,11 +396,13 @@ export function generarLlaveros(font: Font | null, p: ParamsLlavero): ResultadoL
     if (!l) continue;
     llaveros.push(l);
     const ab = Math.abs, ar = (r: Pt[][]) => ab(r.reduce((s, a) => s + area(a), 0));
-    piezas.push({ nombre: t, grupo: 'base', corte: l.corteBase, grabado: p.estilo === 'grabado' ? l.grabado : [], ancho: l.ancho, alto: l.alto, area: ar(l.corteBase), perimetro: perimetro(l.corteBase) });
-    if (p.estilo === 'capas') {
+    const emb = p.estilo === 'embutido';
+    piezas.push({ nombre: emb ? `${t} (fondo)` : t, grupo: 'base', corte: l.corteBase, grabado: p.estilo === 'grabado' ? l.grabado : [], marcado: l.guia, ancho: l.ancho, alto: l.alto, area: ar(l.corteBase), perimetro: perimetro(l.corteBase) + perimetro(l.guia) * 0.3 });
+    if (emb) piezas.push({ nombre: `${t} (marco)`, grupo: 'base', corte: l.corteMarco, grabado: [], marcado: [], ancho: l.ancho, alto: l.alto, area: ar(l.corteMarco), perimetro: perimetro(l.corteMarco) });
+    if (p.estilo !== 'grabado') {
       const b = caja(l.corteLetras);
       const corte = l.corteLetras.map((a) => a.map(([x, y]) => [x - b.x0, y - b.y0] as Pt));
-      piezas.push({ nombre: `${t} (letras)`, grupo: 'letras', corte, grabado: [], ancho: b.w, alto: b.h, area: ar(corte), perimetro: perimetro(corte) });
+      piezas.push({ nombre: `${t} (letras)`, grupo: 'letras', corte, grabado: [], marcado: [], ancho: b.w, alto: b.h, area: ar(corte), perimetro: perimetro(corte) });
     }
   }
   if (nombres.length && !llaveros.length) errores.push('Esa letra no tiene esos caracteres. Prueba con otra.');
@@ -366,26 +450,29 @@ function colocar(c: ColocadaL, r: Pt[][]): Pt[][] {
 const n3 = (n: number) => +n.toFixed(3);
 const d = (r: Pt[][]) => r.map((a) => 'M' + a.map(([x, y]) => `${n3(x)} ${n3(y)}`).join(' L') + 'Z').join(' ');
 
-/** SVG en mm: corte en rojo de 0.1 mm y grabado en negro relleno. */
+/** SVG en mm: corte en rojo de 0.1 mm, marcado (guía, poca potencia) en azul y grabado en negro relleno. */
 export function svgLlaveros(a: AcomodoL, i: number, vista = false): string {
   const { ancho: W, alto: H } = a;
   const hoja = a.hojas[i];
   const corte = hoja.colocadas.map((c) => `<path d="${d(colocar(c, c.pieza.corte))}"/>`).join('\n');
   const grab = hoja.colocadas.filter((c) => c.pieza.grabado.length).map((c) => `<path d="${d(colocar(c, c.pieza.grabado))}"/>`).join('\n');
+  const marca = hoja.colocadas.filter((c) => c.pieza.marcado.length).map((c) => `<path d="${d(colocar(c, c.pieza.marcado))}"/>`).join('\n');
   if (vista) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><rect width="${W}" height="${H}" class="hoja"/><g class="piezas" fill-rule="evenodd">${corte}</g>${grab ? `<g class="grabado" fill-rule="evenodd">${grab}</g>` : ''}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet"><rect width="${W}" height="${H}" class="hoja"/><g class="piezas" fill-rule="evenodd">${corte}</g>${grab ? `<g class="grabado" fill-rule="evenodd">${grab}</g>` : ''}${marca ? `<g class="marcado" fill="none">${marca}</g>` : ''}</svg>`;
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">\n`
     + (grab ? `<g id="grabado" fill="#000000" fill-rule="evenodd" stroke="none">\n${grab}\n</g>\n` : '')
+    + (marca ? `<g id="marcado" fill="none" stroke="#0000ff" stroke-width="0.1">\n${marca}\n</g>\n` : '')
     + `<g id="corte" fill="none" stroke="#ff0000" stroke-width="0.1">\n${corte}\n</g>\n</svg>\n`;
 }
 
-/** DXF R12 con capas CORTE (rojo) y GRABADO (negro). Y hacia arriba. */
+/** DXF R12 con capas CORTE (rojo), MARCADO (azul) y GRABADO (negro). Y hacia arriba. */
 export function dxfLlaveros(a: AcomodoL, i: number): string {
   const H = a.alto;
   const o: string[] = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC',
-    '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '2',
+    '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '3',
     '0', 'LAYER', '2', 'CORTE', '70', '0', '62', '1', '6', 'CONTINUOUS', '0', 'LAYER', '2', 'GRABADO', '70', '0', '62', '7', '6', 'CONTINUOUS',
+    '0', 'LAYER', '2', 'MARCADO', '70', '0', '62', '5', '6', 'CONTINUOUS',
     '0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
   const lineas = (r: Pt[][], capa: string) => {
     for (const an of r) an.forEach((p, j) => {
@@ -395,6 +482,7 @@ export function dxfLlaveros(a: AcomodoL, i: number): string {
   };
   for (const c of a.hojas[i].colocadas) {
     if (c.pieza.grabado.length) lineas(colocar(c, c.pieza.grabado), 'GRABADO');
+    if (c.pieza.marcado.length) lineas(colocar(c, c.pieza.marcado), 'MARCADO');
     lineas(colocar(c, c.pieza.corte), 'CORTE');
   }
   o.push('0', 'ENDSEC', '0', 'EOF');
@@ -407,5 +495,5 @@ export function descripcionLlaveros(p: ParamsLlavero, r: ResultadoLlaveros) {
   const mat = MATERIALES_LLAVERO.find((m) => m.id === p.material)?.nombre ?? 'MDF';
   const n = r.llaveros.length;
   const medida = n ? `${Math.round(Math.max(...r.llaveros.map((l) => l.ancho)))} × ${Math.round(Math.max(...r.llaveros.map((l) => l.alto)))} mm` : '';
-  return `Llavero de nombre ${p.estilo === 'capas' ? 'con letras encima' : 'grabado'}, ${forma}, letra ${f}, ${medida}, ${mat} ${p.grosor} mm`;
+  return `Llavero de nombre ${p.estilo === 'capas' ? 'con letras encima' : p.estilo === 'embutido' ? 'con letras embutidas' : 'grabado'}, ${forma}, letra ${f}, ${medida}, ${mat} ${p.grosor} mm`;
 }

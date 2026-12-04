@@ -16,7 +16,7 @@ export const FORMATO_LLAVERO = {
     nombres: { type: 'array', items: { type: 'string' }, description: 'Un texto por llavero (nombre o frase corta). Si piden varios iguales, repítelo. Máximo 80.' },
     fuente: { type: 'string', enum: [...FUENTES_LLAVERO], description: 'pacifico = manuscrita unida (la más popular y resistente); lobster = manuscrita gruesa; courgette = cursiva elegante y delgada; luckiest = bloque divertido para niños; archivo = bloque moderno y serio' },
     forma: { type: 'string', enum: [...FORMAS_LLAVERO], description: 'silueta = la base sigue la forma de las letras; rectangulo = placa; ovalo; circulo' },
-    estilo: { type: 'string', enum: ['capas', 'grabado'], description: 'capas = letras cortadas que se pegan encima de la base; grabado = una pieza con las letras grabadas' },
+    estilo: { type: 'string', enum: ['capas', 'embutido', 'grabado'], description: 'capas = letras cortadas (en una pieza) que se pegan encima de la base, con guía marcada; embutido = fondo + marco con el nombre calado y letras de otro color que entran al ras (doble grosor, sin alinear); grabado = una pieza con las letras grabadas' },
     alto: { ...NUM, description: 'Alto de las letras en mm (10 a 40; 14 a 18 es lo normal)' },
     anchoMax: { ...NUM, description: 'Ancho máximo de las letras en mm (30 a 150; 55 a 70 es lo normal)' },
     margen: { ...NUM, description: 'Borde de la base alrededor de las letras en mm (2 a 6)' },
@@ -36,6 +36,7 @@ Te describen el pedido (evento, nombres, estilo, material) y devuelves sus datos
 - Si pegan una lista de nombres, usa exactamente esos nombres, con sus acentos. Si piden "20 llaveros de Ximena", repite el nombre 20 veces.
 - Si no dan nombres, deja los que trae disenoActual o propone 3 de ejemplo y dilo en la nota.
 - Bodas, XV años, bautizos: letra pacifico o courgette, silueta, letras encima en dorado o blanco. Niños: luckiest con colores. Empresas: archivo en placa.
+- Si piden que las letras queden al ras, incrustadas o sin tener que alinearlas, usa embutido.
 - MDF 3 mm por omisión. Letras de menos de 12 mm se quiebran en MDF; con courgette usa 16 mm o más.
 - Si piden un cambio ("más grandes", "argolla arriba"), parte de disenoActual y cambia solo eso.
 - Solo llaveros o placas con texto; si piden otra cosa, haz el llavero más cercano y dilo en la nota.`;
@@ -57,7 +58,8 @@ export function limpiarLlavero(x: Partial<LlaveroIA>) {
       nombres: (nombres.length ? nombres : ['Sofía']).join('\n'),
       fuente: de(FUENTES_LLAVERO, x.fuente, 'pacifico'),
       forma: de(FORMAS_LLAVERO, x.forma, 'silueta'),
-      estilo: de(['capas', 'grabado'] as const, x.estilo, 'capas'),
+      estilo: de(['capas', 'embutido', 'grabado'] as const, x.estilo, 'capas'),
+      unir: true,
       alto: rango(x.alto, 6, 60, 16),
       anchoMax: rango(x.anchoMax, 20, 200, 60),
       margen: rango(x.margen, 1, 10, 3),
