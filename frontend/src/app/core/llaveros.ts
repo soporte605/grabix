@@ -20,6 +20,8 @@ export interface ParamsLlavero {
   fuente: string;
   forma: FormaLlavero;
   estilo: EstiloLlavero;
+  /** Letras encima: agrega una plantilla (la silueta de la base con las letras caladas) para acomodarlas al pegar. */
+  plantilla: boolean;
   /** Alto de las letras (de lo más alto a lo más bajo del texto). */
   alto: number;
   /** Ancho máximo de las letras; si el nombre es largo se reduce. */
@@ -81,7 +83,7 @@ export const HOJAS_LLAVERO: { nombre: string; ancho: number; alto: number }[] = 
 ];
 
 export const PARAMS_LLAVERO: ParamsLlavero = {
-  nombres: 'Sofía\nMateo\nValentina', fuente: 'pacifico', forma: 'silueta', estilo: 'capas',
+  nombres: 'Sofía\nMateo\nValentina', fuente: 'pacifico', forma: 'silueta', estilo: 'capas', plantilla: false,
   alto: 16, anchoMax: 60, margen: 3, argolla: 'izquierda', agujero: 4.5,
   material: 'mdf', grosor: 3, grosorLetras: 3, colorLetras: '#f4f1ea', kerf: 0.15,
   hojaAncho: 300, hojaAlto: 200, separacion: 2,
@@ -224,6 +226,8 @@ export interface Llavero {
   corteLetras: Pt[][];
   /** Letras sin kerf, para grabar. */
   grabado: Pt[][];
+  /** Plantilla: la silueta de la base con las letras caladas (con 0.2 mm de holgura). */
+  corteMolde: Pt[][];
   ancho: number;
   alto: number;
   /** Centro del agujero (para poner la argolla en 3D). */
@@ -294,6 +298,7 @@ function unLlavero(font: Font, texto: string, p: ParamsLlavero): Llavero | null 
     texto, argolla,
     base: formas(baseN), letras: formas(letrasN),
     corteBase: desplazar(baseN, k), corteLetras: desplazar(letrasN, k), grabado: letrasN,
+    corteMolde: p.estilo === 'capas' && p.plantilla ? restar(desplazar(baseN, k), desplazar(letrasN, 0.2 - k)) : [],
     ancho: bb.w, alto: bb.h,
   };
 }
@@ -319,6 +324,7 @@ export function generarLlaveros(font: Font | null, p: ParamsLlavero): ResultadoL
       const b = caja(l.corteLetras);
       const corte = l.corteLetras.map((a) => a.map(([x, y]) => [x - b.x0, y - b.y0] as Pt));
       piezas.push({ nombre: `${t} (letras)`, grupo: 'letras', corte, grabado: [], ancho: b.w, alto: b.h, area: ar(corte), perimetro: perimetro(corte) });
+      if (l.corteMolde.length) piezas.push({ nombre: `${t} (plantilla)`, grupo: 'letras', corte: l.corteMolde, grabado: [], ancho: l.ancho, alto: l.alto, area: ar(l.corteMolde), perimetro: perimetro(l.corteMolde) });
     }
   }
   if (nombres.length && !llaveros.length) errores.push('Esa letra no tiene esos caracteres. Prueba con otra.');
