@@ -13,7 +13,7 @@ import { dinero } from '../core/formato';
 import { Plan } from '../core/modelos';
 import { EntradaSimulador, simular } from '../core/simulador';
 import { DomSanitizer } from '@angular/platform-browser';
-import { acomodar, DIBUJOS_CAJA, generarCaja, PARAMS_INICIALES, svgHoja } from '../core/cajas';
+import { acomodar, generarCaja, PARAMS_INICIALES, svgHoja } from '../core/cajas';
 
 function hojaEjemplo() {
   const r = generarCaja({ ...PARAMS_INICIALES, tipo: 'tapa', unidad: 'cm', ancho: 18, fondo: 12, alto: 9, altoTapa: 3, hojaAncho: 48, hojaAlto: 24 });
@@ -228,16 +228,20 @@ const SUBLI: Preset[] = [
         </div>
         <div class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <a routerLink="/aplicaciones/cajas" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5">
-            <div class="relative bg-[#002150] px-5 pt-5 pb-4 sm:px-7 sm:pt-7">
-              <div class="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-[#67be28] opacity-20 blur-3xl" aria-hidden="true"></div>
-              <div class="relative flex items-end gap-4">
-                <div class="min-w-0 flex-1 overflow-hidden rounded-lg bg-[#f3e6d3] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,.35)] [&_.hoja]:fill-[#e9d4b4] [&_.hoja]:stroke-none [&_.piezas]:fill-[#d9bb8f] [&_.piezas]:stroke-[#3f7a16] [&_.piezas]:[stroke-width:1.6] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
-                  [innerHTML]="hojaDemo" aria-hidden="true"></div>
-                <div class="hidden w-[38%] flex-none grid-cols-2 gap-1.5 text-[#8fd85a] min-[480px]:grid">
-                  @for (d of dibujosCaja; track $index) {
-                    <span class="flex aspect-square items-center justify-center rounded-lg bg-white/8"><svg viewBox="0 0 40 40" class="size-[70%]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" [innerHTML]="d"></svg></span>
-                  }
+            <div class="relative overflow-hidden bg-[#002150] px-4 pt-6 pb-5 sm:px-7 sm:pt-8">
+              <div class="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-[#67be28] opacity-20 blur-3xl" aria-hidden="true"></div>
+              <div class="pointer-events-none absolute -bottom-24 -left-16 size-64 rounded-full bg-[#7aa7ff] opacity-15 blur-3xl" aria-hidden="true"></div>
+              <div class="relative grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-center gap-3 sm:gap-5">
+                <img src="aplicaciones/caja-cajon.webp" width="780" height="624" loading="lazy" class="h-auto w-full drop-shadow-[0_18px_24px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1" alt="Mueble con cajón de MDF armado con uniones dentadas">
+                <div class="flex flex-col gap-3">
+                  <img src="aplicaciones/caja-tapa.webp" width="665" height="565" loading="lazy" class="mx-auto h-auto w-[86%] drop-shadow-[0_14px_18px_rgba(0,0,0,.45)]" alt="Caja con tapa de MDF">
+                  <img src="aplicaciones/caja-divisiones.webp" width="626" height="436" loading="lazy" class="h-auto w-full drop-shadow-[0_14px_18px_rgba(0,0,0,.45)]" alt="Caja con divisiones de MDF">
                 </div>
+              </div>
+              <div class="relative mt-4 flex items-center gap-3 rounded-xl bg-white/8 p-2.5 pr-4 backdrop-blur-sm">
+                <div class="w-[42%] max-w-[190px] flex-none overflow-hidden rounded-md bg-[#f3e6d3] p-1 [&_.hoja]:fill-[#e9d4b4] [&_.hoja]:stroke-none [&_.piezas]:fill-[#d9bb8f] [&_.piezas]:stroke-[#3f7a16] [&_.piezas]:[stroke-width:2] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+                  [innerHTML]="hojaDemo" aria-hidden="true"></div>
+                <p class="text-[.85rem] leading-snug text-white/85"><b class="text-white">Piezas acomodadas en la hoja</b><br>Archivo SVG o DXF listo para tu láser</p>
               </div>
             </div>
             <div class="flex flex-1 flex-col gap-3 p-5 sm:p-7">
@@ -249,7 +253,7 @@ const SUBLI: Preset[] = [
               <span class="btn pri mt-auto min-h-11 self-start px-5 group-hover:bg-marca-2"><app-icono nombre="cajas" />Diseñar una caja gratis</span>
             </div>
           </a>
-          <div class="grid gap-4">
+          <div class="flex flex-col gap-4">
             @for (x of proximas; track x.t) {
               <article class="tarjeta flex gap-3.5 p-5">
                 <span class="flex size-10 flex-none items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono [nombre]="x.i" /></span>
@@ -506,7 +510,6 @@ export class Landing implements OnInit {
   ];
   /** Hoja de ejemplo hecha con el mismo generador que usa la herramienta. */
   hojaDemo = this.san.bypassSecurityTrustHtml(hojaEjemplo());
-  dibujosCaja = Object.values(DIBUJOS_CAJA).slice(0, 4).map((d) => this.san.bypassSecurityTrustHtml(d));
   cajasPuntos = ['Sin tapa, cerrada, con tapa, con divisiones o cajón', 'Vista 3D que giras con el dedo', 'Archivo SVG o DXF en milímetros', 'Kerf y holgura para que encaje a la primera'];
   proximas = [
     { i: 'inventario', t: 'Acomodo de piezas en la lámina', d: 'Sube tus diseños y ve cuántos caben y cuánto material sobra.' },
