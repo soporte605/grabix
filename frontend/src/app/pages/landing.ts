@@ -224,7 +224,7 @@ const SUBLI: Preset[] = [
       <div class="mx-auto max-w-[1200px] margen-x">
         <div class="mx-auto mb-9 max-w-[660px] text-center">
           <h2 class="text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight tracking-[-.03em]">Aplicaciones para tu taller</h2>
-          <p class="mt-3 text-[1.05rem] text-tenue">Herramientas que te ahorran horas de diseño. Pruébalas gratis desde aquí y, con tu cuenta, úsalas sin límite y conviértelas en cotizaciones.</p>
+          <p class="mt-3 text-[1.05rem] text-tenue">Herramientas que te ahorran horas de diseño. Pruébalas gratis desde aquí y, con tu cuenta, dile a la IA qué necesitas, descarga sin límite y conviértelo en cotización.</p>
         </div>
         <div class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <a routerLink="/aplicaciones/cajas" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5">
@@ -254,14 +254,14 @@ const SUBLI: Preset[] = [
             </div>
           </a>
           <div class="flex flex-col gap-4">
-            <a routerLink="/aplicaciones/llaveros" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5 sm:flex-row lg:flex-col xl:flex-row">
-              <div class="relative flex items-center justify-center overflow-hidden bg-[#002150] p-4 sm:w-[44%] lg:w-auto xl:w-[44%]">
+            <a routerLink="/aplicaciones/llaveros" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5 sm:flex-row lg:flex-1 lg:flex-col">
+              <div class="relative flex flex-1 items-center justify-center overflow-hidden bg-[#002150] p-5 sm:w-[44%] lg:w-auto">
                 <div class="pointer-events-none absolute -right-10 -bottom-12 size-40 rounded-full bg-[#67be28] opacity-25 blur-3xl" aria-hidden="true"></div>
-                <img src="aplicaciones/llaveros.webp" width="640" height="380" loading="lazy" class="relative h-auto w-full max-w-[300px] drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1" alt="Llaveros de nombre de MDF con letras encima">
+                <img src="aplicaciones/llaveros.webp" width="640" height="380" loading="lazy" class="relative h-auto w-full max-w-[400px] drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1" alt="Llaveros de nombre de MDF con letras encima">
               </div>
               <div class="flex flex-1 flex-col gap-2 p-5">
                 <div class="flex flex-wrap items-center gap-2"><h3>Llaveros de nombre</h3><span class="pill sec">Gratis</span></div>
-                <p class="text-[.94rem] text-tenue">Pega la lista de nombres, elige letra y forma, y descarga todas las piezas acomodadas. Con letras encima o grabadas.</p>
+                <p class="text-[.94rem] text-tenue">Pega la lista de nombres o dile a la IA el pedido, elige letra y forma, y descarga todas las piezas acomodadas.</p>
                 <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Diseñar llaveros<app-icono nombre="der" /></span>
               </div>
             </a>
@@ -274,7 +274,21 @@ const SUBLI: Preset[] = [
                 </div>
               </article>
             }
-            <p class="px-1 text-sm text-tenue">Con tu cuenta las usas sin límite, la IA arma el diseño con solo describirlo y cada pedido pasa a una cotización con material y minutos de corte ya calculados.</p>
+          </div>
+        </div>
+        <div class="mt-4 grid items-center gap-5 rounded-2xl border border-linea bg-superficie p-5 shadow-caja sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div>
+            <div class="flex items-center gap-2.5"><span class="flex size-10 items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono nombre="chispa" /></span><h3 class="text-[1.2rem]">Dile qué necesitas y la IA lo diseña</h3></div>
+            <p class="mt-2.5 text-tenue">Con tu cuenta escribes el pedido como se lo dirías a un compañero. La IA llena las medidas, los nombres y el material, y el generador dibuja las piezas para que encajen. Después lo cotizas en un toque.</p>
+            <a routerLink="/registro" class="btn pri mt-4 min-h-11 px-5">Probar {{ diasPrueba() }} días gratis</a>
+          </div>
+          <div class="flex flex-col gap-2.5 text-[.93rem]">
+            @for (x of ejemplosIa; track x.p) {
+              <div class="flex flex-col gap-1.5 rounded-xl bg-superficie-2 p-3">
+                <p class="max-w-[92%] self-end rounded-2xl rounded-br-md bg-marca px-3.5 py-2 text-sobre-marca">{{ x.p }}</p>
+                <p class="flex max-w-[92%] items-start gap-2 rounded-2xl rounded-bl-md bg-superficie px-3.5 py-2"><app-icono nombre="ok" class="mt-0.5 text-acento-2" />{{ x.r }}</p>
+              </div>
+            }
           </div>
         </div>
       </div>
@@ -521,7 +535,11 @@ export class Landing implements OnInit {
   ];
   /** Hoja de ejemplo hecha con el mismo generador que usa la herramienta. */
   hojaDemo = this.san.bypassSecurityTrustHtml(hojaEjemplo());
-  cajasPuntos = ['Sin tapa, cerrada, con tapa, con divisiones o cajón', 'Vista 3D que giras con el dedo', 'Archivo SVG o DXF en milímetros', 'Kerf y holgura para que encaje a la primera'];
+  cajasPuntos = ['Sin tapa, cerrada, con tapa, con divisiones o cajón', 'Vista 3D que giras con el dedo', 'Archivo SVG o DXF en milímetros', 'Descríbela y la IA pone las medidas'];
+  ejemplosIa = [
+    { p: 'Caja con divisiones para 6 tazas, MDF de 3 mm', r: 'Listo: 27 × 18 × 10.5 cm por dentro, 6 compartimentos de 9 × 9 cm.' },
+    { p: '20 llaveros de Ximena para sus XV, letra elegante y dorada', r: 'Listo: 20 llaveros en letra cursiva con letras doradas encima, en 2 hojas.' },
+  ];
   proximas = [
     { i: 'inventario', t: 'Acomodo de piezas en la lámina', d: 'Sube tus diseños y ve cuántos caben y cuánto material sobra.' },
     { i: 'rayo', t: 'Tiempo y costo de corte', d: 'Calcula los minutos de máquina de un archivo y pásalos a tu cotización.' },
