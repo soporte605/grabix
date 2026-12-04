@@ -12,7 +12,7 @@ export interface ConfigPublica {
 const VACIA: ConfigPublica = { whatsapp: null, pixelId: null, legal: { responsable: 'Elikar Systems', domicilio: null, correo: 'soporte@elikarsystems.com' } };
 
 /** Rutas públicas donde se mide la campaña. Dentro del sistema (/app) y en pedidos de clientes no se carga el Pixel. */
-const MEDIBLE = /^\/(?:$|\?|#|registro|entrar|privacidad|terminos)/;
+const MEDIBLE = /^\/(?:$|\?|#|registro|entrar|privacidad|terminos|aplicaciones)/;
 
 type Fbq = ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push: unknown };
 

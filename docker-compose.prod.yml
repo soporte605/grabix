@@ -56,6 +56,7 @@ services:
       ASISTENTE_MODELO: ${ASISTENTE_MODELO:-claude-opus-5-5}
       ASISTENTE_LIMITE_DIARIO: ${ASISTENTE_LIMITE_DIARIO:-}
       COTIZADOR_LIMITE: ${COTIZADOR_LIMITE:-3}
+      CAJAS_LIMITE: ${CAJAS_LIMITE:-2}
       # Landing: botón de WhatsApp (52 + 10 dígitos), Pixel de Meta y datos del aviso de privacidad.
       WHATSAPP_CONTACTO: ${WHATSAPP_CONTACTO:-}
       META_PIXEL_ID: ${META_PIXEL_ID:-}

@@ -2,6 +2,11 @@
 
 Cambios de Grabix, del más reciente al más antiguo. Entre paréntesis va el commit, en la rama `mejoras-interfaz-seguridad` (PR #1). El contexto del proyecto está en [`docs/PROYECTO.md`](docs/PROYECTO.md).
 
+## 2026-12-04
+
+- **Aplicaciones: generador de cajas para láser.** Sección nueva *Aplicaciones* en la landing (`#aplicaciones`, también en el menú) y página pública `/aplicaciones/cajas`. Tipos: sin tapa, cerrada, con tapa, con divisiones y cajón. Medidas por fuera o por dentro en mm, cm o pulgadas; material, grosor, kerf, holgura, ancho de dedo y separación. Uniones dentadas (la esquina de tres tableros es de uno solo: frente/atrás > lados > fondo/tapa), contorno compensado con medio kerf, vista 3D (three.js, solo en estas pantallas) armada o separada, acomodo automático en la hoja y descarga SVG o DXF en milímetros (una hoja por archivo). Motor en `frontend/src/app/core/cajas.ts`.
+- Sin cuenta: 2 descargas gratis por visitante cada 30 días (`CAJAS_LIMITE`, tabla nueva `herramienta_uso` con la IP en hash, `GET/POST /publico/herramientas/cajas`). Con cuenta (prueba o plan): `/app/cajas` en el menú, sin límite, **Mis diseños** (tabla nueva `disenos_caja`, `GET/POST/PUT/DELETE /cajas`) y **Cotizar**, que calcula hojas para N cajas, minutos de corte por velocidad, costo por minuto y margen del taller, y abre una cotización nueva con el renglón listo.
+
 ## 2026-11-23
 
 - **Recordar mi usuario** en *Entrar* (como en las apps de banco): casilla "Recordar mi usuario en este equipo". La próxima vez la pantalla saluda "Hola, Jose · Ingresa tu contraseña para continuar" con el correo con asteriscos (`jo••••@gmail.com`) y el botón "No soy Jose, usar otra cuenta". El navegador solo guarda un token al azar en la cookie `grabix_recordar` (HttpOnly, Secure, SameSite=Strict, ruta `/api/auth`, 90 días); nada en localStorage. La tabla nueva `dispositivos_recordados` guarda solo su hash SHA-256 (la crea `DB_SYNC`). El token cambia en cada entrada, se borra con "No soy yo" o al entrar sin la casilla, y al restablecer la contraseña se olvidan todos los equipos. La contraseña se pide siempre. Endpoints `GET /auth/recordado`, `POST /auth/recordado/olvidar`; `POST /auth/login` acepta `recordar` y puede venir sin `email` si hay cookie. `COOKIE_SEGURA=false` quita `Secure` (solo para probar por http fuera de localhost).

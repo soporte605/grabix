@@ -12,6 +12,13 @@ import { PublicoService } from '../core/publico.service';
 import { dinero } from '../core/formato';
 import { Plan } from '../core/modelos';
 import { EntradaSimulador, simular } from '../core/simulador';
+import { DomSanitizer } from '@angular/platform-browser';
+import { acomodar, DIBUJOS_CAJA, generarCaja, PARAMS_INICIALES, svgHoja } from '../core/cajas';
+
+function hojaEjemplo() {
+  const r = generarCaja({ ...PARAMS_INICIALES, tipo: 'tapa', unidad: 'cm', ancho: 18, fondo: 12, alto: 9, altoTapa: 3, hojaAncho: 48, hojaAlto: 24 });
+  return svgHoja(acomodar(r.piezas, 480, 240, 4), 0, true);
+}
 
 interface Preset { nombre: string; valores: Partial<EntradaSimulador> }
 
@@ -35,7 +42,7 @@ const SUBLI: Preset[] = [
     <header class="sticky top-0 z-30 border-b border-linea bg-superficie/90 py-2.5 backdrop-blur">
       <div class="mx-auto max-w-[1200px] margen-x fila entre">
         <a class="no-underline" routerLink="/" aria-label="Grabix, inicio"><app-logo [tamano]="30" /></a>
-        <nav class="hidden items-center gap-1 text-[.92rem] font-medium md:flex">
+        <nav class="hidden items-center gap-0.5 text-[.9rem] font-medium xl:flex">
           @for (n of navegacion; track n.id) { <a [href]="'#' + n.id" class="rounded-lg px-3 py-1.5 text-tinta no-underline hover:bg-superficie-2">{{ n.texto }}</a> }
         </nav>
         <div class="flex items-center gap-1.5">
@@ -208,6 +215,52 @@ const SUBLI: Preset[] = [
               <a routerLink="/registro" class="btn sec min-h-11">Crear cuenta gratis</a>
             </div>
           </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aplicaciones -->
+    <section class="scroll-mt-16 bg-superficie-2 py-14 lg:py-20" id="aplicaciones">
+      <div class="mx-auto max-w-[1200px] margen-x">
+        <div class="mx-auto mb-9 max-w-[660px] text-center">
+          <h2 class="text-[clamp(1.6rem,3.4vw,2.4rem)] leading-tight tracking-[-.03em]">Aplicaciones para tu taller</h2>
+          <p class="mt-3 text-[1.05rem] text-tenue">Herramientas que te ahorran horas de diseño. Pruébalas gratis desde aquí y, con tu cuenta, úsalas sin límite y conviértelas en cotizaciones.</p>
+        </div>
+        <div class="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <a routerLink="/aplicaciones/cajas" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5">
+            <div class="relative bg-[#002150] px-5 pt-5 pb-4 sm:px-7 sm:pt-7">
+              <div class="pointer-events-none absolute -top-16 -right-10 size-56 rounded-full bg-[#67be28] opacity-20 blur-3xl" aria-hidden="true"></div>
+              <div class="relative flex items-end gap-4">
+                <div class="min-w-0 flex-1 overflow-hidden rounded-lg bg-[#f3e6d3] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,.35)] [&_.hoja]:fill-[#e9d4b4] [&_.hoja]:stroke-none [&_.piezas]:fill-[#d9bb8f] [&_.piezas]:stroke-[#3f7a16] [&_.piezas]:[stroke-width:1.6] [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
+                  [innerHTML]="hojaDemo" aria-hidden="true"></div>
+                <div class="hidden w-[38%] flex-none grid-cols-2 gap-1.5 text-[#8fd85a] min-[480px]:grid">
+                  @for (d of dibujosCaja; track $index) {
+                    <span class="flex aspect-square items-center justify-center rounded-lg bg-white/8"><svg viewBox="0 0 40 40" class="size-[70%]" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" [innerHTML]="d"></svg></span>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-1 flex-col gap-3 p-5 sm:p-7">
+              <div class="flex flex-wrap items-center gap-2"><h3 class="text-[1.25rem]">Generador de cajas</h3><span class="pill sec">Gratis</span></div>
+              <p class="text-tenue">Escribe las medidas y el grosor de tu material, y descarga las piezas con sus uniones dentadas, acomodadas en la hoja y listas para cortar.</p>
+              <ul class="grid gap-2 text-[.94rem] sm:grid-cols-2">
+                @for (x of cajasPuntos; track x) { <li class="flex items-start gap-2"><app-icono class="mt-0.5 text-acento-2" nombre="ok" />{{ x }}</li> }
+              </ul>
+              <span class="btn pri mt-auto min-h-11 self-start px-5 group-hover:bg-marca-2"><app-icono nombre="cajas" />Diseñar una caja gratis</span>
+            </div>
+          </a>
+          <div class="grid gap-4">
+            @for (x of proximas; track x.t) {
+              <article class="tarjeta flex gap-3.5 p-5">
+                <span class="flex size-10 flex-none items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono [nombre]="x.i" /></span>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2"><h3>{{ x.t }}</h3><span class="pill mut">Muy pronto</span></div>
+                  <p class="mt-1 text-[.94rem] text-tenue">{{ x.d }}</p>
+                </div>
+              </article>
+            }
+            <p class="px-1 text-sm text-tenue">Con tu cuenta, cada caja que diseñas se guarda y pasa a una cotización con el material y los minutos de corte ya calculados.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -433,6 +486,7 @@ const SUBLI: Preset[] = [
   host: { class: 'block bg-fondo' },
 })
 export class Landing implements OnInit {
+  private san = inject(DomSanitizer);
   private api = inject(Api);
   private avisos = inject(AvisoService);
   pub = inject(PublicoService);
@@ -444,10 +498,20 @@ export class Landing implements OnInit {
   navegacion = [
     { id: 'cliente', texto: 'Tu cliente' },
     { id: 'simulador', texto: 'Cotizador' },
+    { id: 'aplicaciones', texto: 'Aplicaciones' },
     { id: 'precios-ia', texto: 'Precios con IA' },
     { id: 'funciones', texto: 'Funciones' },
     { id: 'precios', texto: 'Precios' },
     { id: 'preguntas', texto: 'Preguntas' },
+  ];
+  /** Hoja de ejemplo hecha con el mismo generador que usa la herramienta. */
+  hojaDemo = this.san.bypassSecurityTrustHtml(hojaEjemplo());
+  dibujosCaja = Object.values(DIBUJOS_CAJA).slice(0, 4).map((d) => this.san.bypassSecurityTrustHtml(d));
+  cajasPuntos = ['Sin tapa, cerrada, con tapa, con divisiones o cajón', 'Vista 3D que giras con el dedo', 'Archivo SVG o DXF en milímetros', 'Kerf y holgura para que encaje a la primera'];
+  proximas = [
+    { i: 'inventario', t: 'Acomodo de piezas en la lámina', d: 'Sube tus diseños y ve cuántos caben y cuánto material sobra.' },
+    { i: 'rayo', t: 'Tiempo y costo de corte', d: 'Calcula los minutos de máquina de un archivo y pásalos a tu cotización.' },
+    { i: 'promociones', t: 'Llaveros y letreros con nombre', d: 'Escribe los nombres y descarga todas las piezas listas para cortar.' },
   ];
   destacados = ['Enlace para tu cliente', 'Precios sugeridos con IA', 'Producción por etapas', 'Caja y cortes'];
   marcaPuntos = [

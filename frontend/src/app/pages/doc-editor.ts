@@ -274,6 +274,14 @@ export class DocEditor implements OnInit {
     notas: this.esVenta ? '' : (this.s.taller()?.notasCotizacion ?? ''), items: [{ productoId: null, descripcion: '', cantidad: 1, precio: 0 }],
     anticipo: 0, metodo: 'Efectivo',
   };
+  /** Renglón que llega desde otra pantalla (p. ej. el generador de cajas) al abrir una cotización nueva. */
+  private renglonInicial = (() => {
+    const r = (history.state as { renglon?: { descripcion: string; cantidad: number; precio: number } } | null)?.renglon;
+    if (this.id || !r?.descripcion) return null;
+    this.f.items = [{ productoId: null, descripcion: r.descripcion.slice(0, 200), cantidad: Number(r.cantidad) || 1, precio: Number(r.precio) || 0 }];
+    this.sucio = true;
+    return r;
+  })();
 
   titulo = computed(() => {
     const d = this.doc();
