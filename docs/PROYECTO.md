@@ -102,7 +102,7 @@ scripts/smoke.mjs        prueba de punta a punta de la API
 
 ## Desarrollo
 
-- Ver el README. `DB_SYNC=true` crea las tablas y columnas nuevas, también en producción por ahora. Pendiente: migrar a migraciones.
+- Ver el README. El esquema se maneja con **migraciones de TypeORM** (`backend/src/migrations`, tabla `migraciones`); la API las aplica al arrancar. Al cambiar una entidad, generar la migración con `npm run migracion:generar -- src/migrations/Nombre` y revisarla (un renombre de columna se genera como borrar y crear: cambiarlo a mano). `DB_SYNC` está apagado, también en desarrollo; usarlo solo en una base desechable.
 - Panel local del super administrador: http://localhost:8081/admin con `local-panel@grabix.test` / `Mesa4821k`. Esa cuenta no es la de producción.
 - Para registrar algo hace falta `X-Sucursal` en las peticiones.
 - No subir secretos. `.env`, `.env.produccion` y `*.local.env` están en `.gitignore`. En `.gitignore` las carpetas de datos se anclan a la raíz (`/fotos/`, no `fotos/`): una regla sin `/` una vez ocultó `backend/src/fotos` y rompió un despliegue.
@@ -115,13 +115,14 @@ Corre en el VPS Contabo del dueño, que es compartido con otros proyectos de Eli
 cd /opt/grabix && git pull && docker compose -p grabix -f docker-compose.prod.yml --env-file .env.produccion up -d --build
 ```
 
+Desde la PC del dueño se usa `python scripts/desplegar_grabix.py` (respalda la base, despliega y verifica, incluidas las migraciones).
+
 Luego verificar `https://app.grabix.elikarsystems.com/api/publico/salud`. Más detalles en [`PRODUCCION.md`](PRODUCCION.md).
 
 ## Pendientes conocidos
 
 - Proveedor de pagos para la suscripción (Stripe o Mercado Pago). Hoy funciona en modo demostración.
 - Unir la rama `mejoras-interfaz-seguridad` (PR #1) a `main` y desplegar desde `main`.
-- Migraciones de TypeORM en lugar de `DB_SYNC`.
 - Producción fase 2: tiempos reales y pantalla del taller con QR.
 - Siguiente del análisis de diferenciadores: cobro del anticipo con Mercado Pago, cargo por diseño y campañas por temporada.
 - `RESEND_API_KEY` en producción para los correos.

@@ -17,7 +17,7 @@ Bitácora de lo que se configuró fuera del código para lanzar Grabix, en qué 
 | Mercado Pago | Probado con token de prueba; falta token de producción | `MERCADOPAGO_ACCESS_TOKEN`, `PAGOS_MODO` |
 | Aviso de caídas | Activo cada 10 min | `.github/workflows/vigilancia.yml` |
 | Respaldo fuera del servidor | Programado, falta elegir destino | servicio `respaldo-remoto` |
-| Migraciones de base de datos | Pendiente (sigue `DB_SYNC=true`) | — |
+| Migraciones de base de datos | Listas; se activan en el próximo despliegue | `backend/src/migrations` |
 
 ## 1. Pixel de Meta
 
@@ -114,5 +114,4 @@ Los textos legales están en `frontend/src/app/pages/legal.ts`. Si se cambian, a
 - Número de WhatsApp y domicilio (ciudad y estado).
 - Token de producción de Mercado Pago y limpieza del pago de prueba.
 - Destino del respaldo externo.
-- Migraciones de base de datos en lugar de `DB_SYNC`.
 - Primera campaña en Meta: presupuesto, ciudades y anuncios (con el conector Adspirer o desde el navegador).

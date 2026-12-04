@@ -33,7 +33,9 @@ services:
       DB_NAME: ${DB_NAME:-grabix}
       DB_USER: ${DB_USER:-grabix}
       DB_PASSWORD: ${DB_PASSWORD}
-      DB_SYNC: ${DB_SYNC:-true}
+      # El esquema se actualiza con migraciones al arrancar (backend/src/migrations). Nunca sincronizar en producción.
+      DB_SYNC: "false"
+      DB_MIGRAR: "true"
       JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET}
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:-}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:-}

@@ -11,3 +11,4 @@ respaldos/
 
 # Llaves del respaldo externo (solo en el servidor)
 rclone.conf
+__pycache__/
