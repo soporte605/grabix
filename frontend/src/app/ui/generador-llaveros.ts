@@ -103,6 +103,10 @@ function fuenteCss(id: string) {
           </div>
           <p class="mt-1.5 text-xs text-tenue">{{ p().estilo === 'capas' ? 'Dos piezas: la base y las letras, que se pegan encima (pueden ser de otro color o material).' : 'Una pieza: las letras se graban y la silueta se corta.' }}</p>
           @if (p().estilo === 'capas') {
+            <label class="mt-2.5 flex items-start gap-2 text-sm">
+              <input type="checkbox" class="mt-0.5" [ngModel]="p().plantilla" (ngModelChange)="cambiar('plantilla', $event)">
+              <span>Agregar plantilla para pegar las letras <span class="block text-xs text-tenue">Una pieza más en la hoja de letras: la silueta de la base con el nombre calado. La pones sobre la base, metes las letras en los huecos, las pegas y la quitas.</span></span>
+            </label>
             <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Color de las letras en la vista">
               @for (c of colores; track c.id) {
                 <button class="size-7 rounded-full border-2 transition-transform" [style.background]="c.id" [class]="p().colorLetras === c.id ? 'scale-110 border-marca' : 'border-linea'" (click)="cambiar('colorLetras', c.id)" [title]="c.nombre" [attr.aria-label]="'Letras ' + c.nombre"></button>
