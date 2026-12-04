@@ -373,7 +373,7 @@ export class AsistenteService {
       case 'disenar_llavero': {
         const c = limpiarLlavero(x as Partial<LlaveroIA>);
         const n = c.params.nombres.split('\n').length;
-        datos = { enlace: enlaceLlavero(c.params), resumen: `${n} ${n === 1 ? 'llavero' : 'llaveros'}, letra ${c.params.fuente}, ${c.params.forma}, ${c.params.estilo === 'capas' ? 'letras encima' : c.params.estilo === 'embutido' ? 'letras embutidas' : 'grabado'}`, nota: c.nota };
+        datos = { enlace: enlaceLlavero(c.params), resumen: `${n} ${n === 1 ? 'llavero' : 'llaveros'}, letra ${c.params.fuente}, ${c.params.forma}, ${c.params.estilo === 'capas' ? 'letras encima' : 'grabado'}`, nota: c.nota };
         break;
       }
       case 'buscar_clientes': {

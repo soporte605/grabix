@@ -16,7 +16,7 @@ export class VisorLlavero implements AfterViewInit, OnDestroy {
   llavero = input<Llavero | null>(null);
   material = input('mdf');
   grosor = input(3);
-  estilo = input<'capas' | 'embutido' | 'grabado'>('capas');
+  estilo = input<'capas' | 'grabado'>('capas');
   grosorLetras = input(3);
   colorLetras = input('#f4f1ea');
 
@@ -135,15 +135,10 @@ export class VisorLlavero implements AfterViewInit, OnDestroy {
     // Orilla quemada por el láser.
     this.grupo.add(new THREE.LineSegments(new THREE.EdgesGeometry(base.geometry, 30), new THREE.LineBasicMaterial({ color: def.transparente ? 0x2a6f99 : 0x4a3220, transparent: true, opacity: 0.5 })));
 
-    if (estilo === 'capas' || estilo === 'embutido') {
+    if (estilo === 'capas') {
       const metal = color === '#e0b54a';
       const m = new THREE.MeshStandardMaterial({ color, roughness: metal ? 0.35 : 0.7, metalness: metal ? 0.3 : 0 });
-      // Embutido: marco calado encima del fondo y las letras al ras dentro del marco.
-      if (estilo === 'embutido') {
-        const marco = new THREE.Mesh(this.extruir(l.marco, t, t, cx, cy), matBase.clone());
-        this.grupo.add(marco, new THREE.LineSegments(new THREE.EdgesGeometry(marco.geometry, 30), new THREE.LineBasicMaterial({ color: 0x4a3220, transparent: true, opacity: 0.5 })));
-      }
-      this.grupo.add(new THREE.Mesh(this.extruir(l.letras, estilo === 'embutido' ? t : tl, t, cx, cy), m));
+      this.grupo.add(new THREE.Mesh(this.extruir(l.letras, tl, t, cx, cy), m));
     } else {
       const m = new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 });
       this.grupo.add(new THREE.Mesh(this.extruir(l.letras, 0.05, t + 0.01, cx, cy), m));
