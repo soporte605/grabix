@@ -19,26 +19,14 @@ import { FotosModule } from './fotos/fotos.module';
 import { HerramientasModule } from './herramientas/herramientas.module';
 import { CuentaModule } from './cuenta/cuenta.module';
 import { DocumentosModule } from './documentos/documentos.module';
-import { ENTIDADES, Sucursal, SuperAdmin, Taller, Usuario } from './entities';
+import { Sucursal, SuperAdmin, Taller, Usuario } from './entities';
+import { opcionesBaseDatos } from './base-datos';
 import { OrganizacionModule } from './organizacion/organizacion.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: process.env.DB_HOST ?? 'localhost',
-      port: parseInt(process.env.DB_PORT ?? '3306', 10),
-      username: process.env.DB_USER ?? 'grabix',
-      password: process.env.DB_PASSWORD ?? 'grabix',
-      database: process.env.DB_NAME ?? 'grabix',
-      entities: ENTIDADES,
-      charset: 'utf8mb4',
-      timezone: 'Z',
-      dateStrings: ['DATE'],
-      // En desarrollo el esquema se sincroniza solo; en producción usar migraciones.
-      synchronize: process.env.DB_SYNC === 'true',
-    }),
+    TypeOrmModule.forRoot(opcionesBaseDatos()),
     TypeOrmModule.forFeature([Usuario, Taller, Sucursal, SuperAdmin]),
     JwtModule.register({
       global: true,

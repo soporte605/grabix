@@ -119,6 +119,22 @@ git pull
 docker compose -f docker-compose.prod.yml --env-file .env.produccion up -d --build   # agrega --profile caddy en la opción A
 ```
 
+Desde la PC del dueño se hace todo con `python scripts/desplegar_grabix.py` (en la carpeta del repo): pide escribir SI, respalda la base de datos en `respaldos/antes-de-desplegar-*.sql.gz` (guarda los últimos 10), baja `main`, reconstruye, revisa las migraciones y prueba que todo responda.
+
+### Base de datos: migraciones
+
+La API aplica sola las migraciones pendientes al arrancar (`DB_MIGRAR=true`) y anota cada una en la tabla `migraciones`. `DB_SYNC` está fijo en `false` en `docker-compose.prod.yml`, así que TypeORM ya no cambia tablas por su cuenta. Si una migración falla, la API no arranca y el error queda en `docker compose … logs api`; la versión anterior de los datos está en el respaldo que hizo el script.
+
+Comandos útiles dentro del servidor (no cambian nada):
+
+```bash
+C="docker compose -p grabix -f docker-compose.prod.yml --env-file .env.produccion"
+$C exec -T api node node_modules/typeorm/cli.js migration:show -d dist/data-source.js   # [X] = aplicada
+$C exec -T api node node_modules/typeorm/cli.js schema:log -d dist/data-source.js       # debe decir "Your schema is up to date"
+```
+
+Desde el 2026-12-04 la primera migración (`Inicial`) es el esquema que ya tenía producción: ahí no hizo nada, solo quedó anotada.
+
 ## 7. Respaldos
 
 El servicio `respaldos` guarda cada día `respaldos/grabix-AAAA-MM-DD.sql.gz` y conserva 14 días. Copia esa carpeta fuera del servidor de vez en cuando, o activa los *snapshots* del proveedor.
@@ -156,6 +172,6 @@ gunzip -c respaldos/grabix-2026-10-28.sql.gz | docker compose -f docker-compose.
 
 ## Notas
 
-- `DB_SYNC=true` crea y actualiza las tablas solo. Está bien para el arranque. Antes de tener muchos clientes conviene pasar a migraciones.
+- Las tablas se actualizan con migraciones (sección 6). `DB_SYNC` ya no se usa en producción.
 - `PAGOS_MODO=demo` activa los planes sin cobrar; con `mercadopago` se cobra de verdad (sección 5b).
 - La base de datos no queda expuesta a internet. Solo Caddy publica los puertos 80 y 443.
