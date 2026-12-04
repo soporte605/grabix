@@ -1,0 +1,3 @@
+Fuentes de Google Fonts (github.com/google/fonts) para el generador de llaveros.
+Pacifico, Lobster, Archivo Black y Courgette: SIL Open Font License 1.1.
+Luckiest Guy: Apache License 2.0.

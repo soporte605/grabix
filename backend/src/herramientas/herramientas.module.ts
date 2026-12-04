@@ -9,7 +9,7 @@ import { hoy, sumarDias } from '../common/suscripcion';
 import { DisenoCaja } from '../entities';
 
 /** Herramientas públicas con descargas limitadas para visitantes sin cuenta. */
-const HERRAMIENTAS: Record<string, string> = { cajas: 'CAJAS_LIMITE' };
+const HERRAMIENTAS: Record<string, string> = { cajas: 'CAJAS_LIMITE', llaveros: 'LLAVEROS_LIMITE' };
 const MAX_DISENOS = 200;
 
 export class DisenoCajaDto {

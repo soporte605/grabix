@@ -24,6 +24,7 @@ const MENU: Item[] = [
   { ruta: 'produccion', texto: 'Producción', icono: 'produccion', roles: TODOS },
   { ruta: 'inventario', texto: 'Inventario', icono: 'inventario', roles: TODOS.filter((r) => r !== 'produccion') },
   { ruta: 'cajas', texto: 'Generador de cajas', icono: 'cajas', roles: TODOS },
+  { ruta: 'llaveros', texto: 'Llaveros de nombre', icono: 'llavero', roles: TODOS },
   { ruta: 'clientes', texto: 'Clientes', icono: 'clientes', roles: [...COSTOS, 'vendedor'] },
   { ruta: 'compras', texto: 'Compras', icono: 'compras', roles: COSTOS },
   { ruta: 'cortes', texto: 'Cortes de caja', icono: 'cortes', roles: [...COSTOS, 'vendedor'] },

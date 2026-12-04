@@ -10,6 +10,8 @@ import { r2 } from '../common/util';
 import { DocumentosService } from '../documentos/documentos.service';
 import { AsistenteUso, Cotizacion, EstadoSuscripcion, Rol, Sucursal, Taller, TipoProducto, Venta } from '../entities';
 import { GUIA } from './guia';
+import { CajaIA, enlaceCaja, FORMATO_CAJA, GUIA_CAJA, limpiarCaja } from './cajas-ia';
+import { enlaceLlavero, FORMATO_LLAVERO, GUIA_LLAVERO, limpiarLlavero, LlaveroIA } from './llaveros-ia';
 
 type Herramienta = Anthropic.Beta.BetaTool & { roles: Rol[] };
 interface Mensaje { rol: 'usuario' | 'asistente'; texto: string }
@@ -143,6 +145,20 @@ const HERRAMIENTAS: Herramienta[] = [
     },
     strict: true,
     roles: VENTA,
+  },
+  {
+    name: 'disenar_caja',
+    description: 'Diseña una caja para corte láser con uniones dentadas (tipo, medidas, material) y devuelve un enlace al generador con la caja lista para descargar. Úsala cuando pidan crear o diseñar una caja. Después escribe el enlace así: [Abrir la caja en el generador](enlace).',
+    input_schema: FORMATO_CAJA,
+    strict: true,
+    roles: TODOS,
+  },
+  {
+    name: 'disenar_llavero',
+    description: 'Diseña llaveros de nombre para corte láser (nombres, letra, forma, letras encima o grabadas) y devuelve un enlace al generador con todo listo para descargar. Úsala cuando pidan crear llaveros, placas o nombres en MDF o acrílico. Después escribe el enlace así: [Abrir los llaveros en el generador](enlace).',
+    input_schema: FORMATO_LLAVERO,
+    strict: true,
+    roles: TODOS,
   },
 ];
 
@@ -348,6 +364,18 @@ export class AsistenteService {
           }));
         break;
       }
+      case 'disenar_caja': {
+        const c = limpiarCaja(x as Partial<CajaIA>);
+        const p = c.params;
+        datos = { enlace: enlaceCaja(p), nombre: c.nombre, resumen: `${p.tipo}, ${p.ancho} × ${p.fondo} × ${p.alto} ${p.unidad} (${p.medida}), ${p.material} ${p.grosor} mm`, nota: c.nota };
+        break;
+      }
+      case 'disenar_llavero': {
+        const c = limpiarLlavero(x as Partial<LlaveroIA>);
+        const n = c.params.nombres.split('\n').length;
+        datos = { enlace: enlaceLlavero(c.params), resumen: `${n} ${n === 1 ? 'llavero' : 'llaveros'}, letra ${c.params.fuente}, ${c.params.forma}, ${c.params.estilo === 'capas' ? 'letras encima' : 'grabado'}`, nota: c.nota };
+        break;
+      }
       case 'buscar_clientes': {
         const cs = await this.catalogo.clientes(s);
         datos = cs
@@ -375,6 +403,48 @@ export class AsistenteService {
       `- Puede ver costos y ganancias: ${VEN_COSTOS.includes(s.rol) ? 'sí' : 'no'}`,
       `- Administra sucursales, usuarios y plan: ${GERENCIA.includes(s.rol) ? 'sí' : 'no'}`,
     ].join('\n');
+  }
+
+  /** Convierte lo que describe la persona en los datos de una caja; el generador del navegador dibuja las piezas. Cuenta como una pregunta. */
+  async disenarCaja(s: Sesion, texto: string, actual?: Record<string, unknown>) {
+    const { json, restantes } = await this.disenar(s, FORMATO_CAJA, GUIA_CAJA, actual ? { pide: texto, cajaActual: actual, aviso: 'Si piden un cambio, parte de cajaActual.' } : { pide: texto }, 4000, 'No pude armar esa caja. Prueba describiéndola de otra forma.');
+    return { ...limpiarCaja(json as Partial<CajaIA>), restantes };
+  }
+
+  /** Igual que las cajas, para llaveros de nombre. */
+  async disenarLlavero(s: Sesion, texto: string, actual?: Record<string, unknown>) {
+    const { json, restantes } = await this.disenar(s, FORMATO_LLAVERO, GUIA_LLAVERO, { pide: texto, disenoActual: actual ?? null }, 8000, 'No pude armar esos llaveros. Prueba describiéndolos de otra forma.');
+    return { ...limpiarLlavero(json as Partial<LlaveroIA>), restantes };
+  }
+
+  /** Una consulta con salida estructurada que cuenta en el cupo diario de IA. */
+  private async disenar(s: Sesion, schema: Record<string, unknown>, system: string, contenido: unknown, max: number, fallo: string) {
+    if (!this.cliente) throw new HttpException('La IA aún no está configurada en este servidor.', HttpStatus.SERVICE_UNAVAILABLE);
+    const { limite, usadas } = await this.cupo(s);
+    if (usadas >= limite)
+      throw new HttpException(`Tu taller ya usó las ${limite} consultas de IA de hoy. Mañana se renueva el cupo, o puedes subir de plan en Ajustes.`, HttpStatus.TOO_MANY_REQUESTS);
+    let entrada = 0, salida = 0;
+    try {
+      const r = await this.cliente.beta.messages.create({
+        model: this.modelo,
+        max_tokens: max,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: { type: 'json_schema', schema } },
+        system,
+        messages: [{ role: 'user', content: JSON.stringify(contenido) }],
+      });
+      entrada = r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
+      salida = r.usage.output_tokens;
+      const json = r.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('');
+      if (r.stop_reason !== 'end_turn' || !json) throw new HttpException(fallo, HttpStatus.UNPROCESSABLE_ENTITY);
+      return { json: JSON.parse(json) as unknown, restantes: Math.max(0, limite - usadas - 1) };
+    } catch (e) {
+      if (e instanceof SyntaxError) throw new HttpException('La IA tuvo un problema. Intenta de nuevo.', HttpStatus.BAD_GATEWAY);
+      throw this.error(e);
+    } finally {
+      if (entrada || salida) await this.registrar(s.tallerId, entrada, salida);
+    }
   }
 
   private async cupo(s: Sesion) {
