@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../core/api.service';
 import { AvisoService, mensajeError } from '../core/aviso.service';
 import { acomodar, generarCaja, MM, ParamsCaja } from '../core/cajas';
@@ -32,6 +32,19 @@ interface DisenoCaja { id: number; nombre: string; datos: ParamsCaja; actualizad
         @if (puedeCotizar()) { <button class="btn pri" (click)="abrirCotizar()" [disabled]="!!gen.r().errores.length"><app-icono nombre="cotizaciones" />Cotizar</button> }
       </div>
     </div>
+
+    <form class="tarjeta mb-4 flex flex-col gap-2.5 p-3.5 sm:p-4" (submit)="$event.preventDefault(); crearConIA()">
+      <label for="ia-t" class="flex items-center gap-2 text-sm font-semibold"><app-icono nombre="chispa" class="text-marca" />Describe tu caja y la armo por ti</label>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <input id="ia-t" name="ia" class="flex-1" maxlength="500" [(ngModel)]="pide" [disabled]="pensando()"
+          placeholder="Ej. caja para 6 tazas con tapa en MDF de 3 mm">
+        <button class="btn pri min-h-11 shrink-0" [disabled]="pensando() || pide.trim().length < 4">
+          @if (pensando()) { <span class="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span>Armando… } @else { <app-icono nombre="chispa" />Crear con IA }
+        </button>
+      </div>
+      @if (nota()) { <p class="text-sm text-tenue">{{ nota() }}</p> }
+      @else { <p class="text-xs text-tenue">Dime qué va adentro, cuántos objetos o las medidas. Si ya tienes una caja, pídele cambios: "más alta" o "con 4 divisiones".</p> }
+    </form>
 
     <app-generador-cajas #gen (cambio)="p.set($event)" />
 
@@ -110,6 +123,7 @@ export class Cajas implements OnInit {
   private confirmar = inject(ConfirmarService);
   private router = inject(Router);
   private s = inject(SesionService);
+  private ruta = inject(ActivatedRoute);
   gen = viewChild<GeneradorCajas>('gen');
 
   p = signal<ParamsCaja | null>(null);
@@ -120,6 +134,9 @@ export class Cajas implements OnInit {
   verCotizar = signal(false);
   ocupado = signal(false);
   nombre = '';
+  pide = '';
+  pensando = signal(false);
+  nota = signal('');
   puedeCotizar = computed(() => ['dueno', 'admin', 'encargado', 'vendedor'].includes(this.s.rol() ?? ''));
 
   cot = signal({ cantidad: 10, costoHoja: 45, velocidad: 15, tarifa: 6, extra: 0, margen: 50 });
@@ -141,7 +158,44 @@ export class Cajas implements OnInit {
     return { cantidad, hojas, material, maquina, extras, costoPieza, precio: Math.ceil(costoPieza / (1 - m)), metros: (mm / 1000).toFixed(2), minutos: (minutos * cantidad).toFixed(1) };
   });
 
-  ngOnInit() { void this.cargarLista(); }
+  ngOnInit() {
+    void this.cargarLista();
+    // /app/cajas/<datos>: caja que armó el asistente, en base64url.
+    this.ruta.paramMap.subscribe((m) => {
+      const d = m.get('datos');
+      if (!d) return;
+      try {
+        const json = atob(d.replace(/-/g, '+').replace(/_/g, '/'));
+        const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(json, (c) => c.charCodeAt(0)))) as Partial<ParamsCaja>;
+        setTimeout(() => { this.aplicar(p); this.actual.set(null); });
+      } catch { this.aviso.error('Ese enlace de caja no es válido.'); }
+    });
+  }
+
+  /** Cambia solo lo que propone la IA y respeta la hoja y la separación que ya tenías. */
+  private aplicar(p: Partial<ParamsCaja>) {
+    const g = this.gen();
+    if (g) g.cargar({ ...g.p(), ...p });
+  }
+
+  async crearConIA() {
+    const texto = this.pide.trim(), g = this.gen();
+    if (texto.length < 4 || !g || this.pensando()) return;
+    this.pensando.set(true);
+    try {
+      const x = g.p();
+      const actual = this.nota() || this.actual() ? { tipo: x.tipo, unidad: x.unidad, medida: x.medida, ancho: x.ancho, fondo: x.fondo, alto: x.alto, altoTapa: x.altoTapa, divAncho: x.divAncho, divFondo: x.divFondo, material: x.material, grosor: x.grosor } : undefined;
+      const r = await this.api.post<{ params: Partial<ParamsCaja>; nombre: string; nota: string; restantes: number }>('/asistente/disenar-caja', { texto, actual });
+      this.aplicar(r.params);
+      this.nota.set(r.nota + (r.restantes <= 3 ? ` Te quedan ${r.restantes} consultas de IA hoy.` : ''));
+      if (!this.actual()) this.nombre = r.nombre;
+      this.pide = '';
+    } catch (e) {
+      this.aviso.error(mensajeError(e));
+    } finally {
+      this.pensando.set(false);
+    }
+  }
 
   async cargarLista() {
     try { this.disenos.set(await this.api.get<DisenoCaja[]>('/cajas')); } catch { /* la lista no es indispensable */ }
@@ -159,7 +213,7 @@ export class Cajas implements OnInit {
   }
 
   abrirGuardar() {
-    this.nombre = this.actual()?.nombre ?? this.gen()?.descripcion().split(',')[0] ?? '';
+    this.nombre = this.actual()?.nombre ?? (this.nombre || this.gen()?.descripcion().split(',')[0] || '');
     this.verGuardar.set(true);
   }
 

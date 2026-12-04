@@ -71,6 +71,7 @@ export const routes: Routes = [
       { path: 'reportes', canActivate: [COSTOS], loadComponent: () => import('./pages/reportes').then((m) => m.Reportes), title: 'Reportes · Grabix' },
       { path: 'produccion', loadComponent: () => import('./pages/produccion').then((m) => m.Produccion), title: 'Producción · Grabix' },
       { path: 'cajas', loadComponent: () => import('./pages/cajas').then((m) => m.Cajas), title: 'Generador de cajas · Grabix' },
+      { path: 'cajas/:datos', loadComponent: () => import('./pages/cajas').then((m) => m.Cajas), title: 'Generador de cajas · Grabix' },
       { path: 'inventario', canActivate: [VENTA], loadComponent: () => import('./pages/inventario').then((m) => m.Inventario), title: 'Inventario · Grabix' },
       { path: 'clientes', canActivate: [VENTA], loadComponent: () => import('./pages/clientes').then((m) => m.Clientes), title: 'Clientes · Grabix' },
       { path: 'compras', canActivate: [COSTOS], loadComponent: () => import('./pages/compras').then((m) => m.Compras), title: 'Compras · Grabix' },

@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Module, Post } from '@nestjs/common';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsArray, IsEnum, IsIn, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsEnum, IsIn, IsObject, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
 import { Roles, SinSuscripcion, Ses, type Sesion, VEN_COSTOS } from '../common/sesion';
 import { TipoProducto } from '../entities';
 import { DocumentosModule } from '../documentos/documentos.module';
@@ -23,6 +23,11 @@ class SugerenciaDto {
   @IsOptional() @IsString() @MaxLength(400) detalles?: string;
 }
 
+class DisenarCajaDto {
+  @IsString() @MinLength(4) @MaxLength(500) texto: string;
+  @IsOptional() @IsObject() actual?: Record<string, unknown>;
+}
+
 @Controller('asistente')
 export class AsistenteController {
   constructor(private asistente: AsistenteService) {}
@@ -42,6 +47,12 @@ export class AsistenteController {
   @Post('sugerir-producto') @HttpCode(200) @Roles(...VEN_COSTOS)
   sugerirProducto(@Ses() s: Sesion, @Body() dto: SugerenciaDto) {
     return this.asistente.sugerirProducto(s, dto);
+  }
+
+  /** La IA propone tipo y medidas de una caja; el generador dibuja las piezas. */
+  @Post('disenar-caja') @HttpCode(200)
+  disenarCaja(@Ses() s: Sesion, @Body() dto: DisenarCajaDto) {
+    return this.asistente.disenarCaja(s, dto.texto, dto.actual);
   }
 }
 

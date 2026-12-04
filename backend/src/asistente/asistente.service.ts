@@ -10,6 +10,7 @@ import { r2 } from '../common/util';
 import { DocumentosService } from '../documentos/documentos.service';
 import { AsistenteUso, Cotizacion, EstadoSuscripcion, Rol, Sucursal, Taller, TipoProducto, Venta } from '../entities';
 import { GUIA } from './guia';
+import { CajaIA, enlaceCaja, FORMATO_CAJA, GUIA_CAJA, limpiarCaja } from './cajas-ia';
 
 type Herramienta = Anthropic.Beta.BetaTool & { roles: Rol[] };
 interface Mensaje { rol: 'usuario' | 'asistente'; texto: string }
@@ -143,6 +144,13 @@ const HERRAMIENTAS: Herramienta[] = [
     },
     strict: true,
     roles: VENTA,
+  },
+  {
+    name: 'disenar_caja',
+    description: 'Diseña una caja para corte láser con uniones dentadas (tipo, medidas, material) y devuelve un enlace al generador con la caja lista para descargar. Úsala cuando pidan crear o diseñar una caja. Después escribe el enlace así: [Abrir la caja en el generador](enlace).',
+    input_schema: FORMATO_CAJA,
+    strict: true,
+    roles: TODOS,
   },
 ];
 
@@ -348,6 +356,12 @@ export class AsistenteService {
           }));
         break;
       }
+      case 'disenar_caja': {
+        const c = limpiarCaja(x as Partial<CajaIA>);
+        const p = c.params;
+        datos = { enlace: enlaceCaja(p), nombre: c.nombre, resumen: `${p.tipo}, ${p.ancho} × ${p.fondo} × ${p.alto} ${p.unidad} (${p.medida}), ${p.material} ${p.grosor} mm`, nota: c.nota };
+        break;
+      }
       case 'buscar_clientes': {
         const cs = await this.catalogo.clientes(s);
         datos = cs
@@ -375,6 +389,36 @@ export class AsistenteService {
       `- Puede ver costos y ganancias: ${VEN_COSTOS.includes(s.rol) ? 'sí' : 'no'}`,
       `- Administra sucursales, usuarios y plan: ${GERENCIA.includes(s.rol) ? 'sí' : 'no'}`,
     ].join('\n');
+  }
+
+  /** Convierte lo que describe la persona en los datos de una caja; el generador del navegador dibuja las piezas. Cuenta como una pregunta. */
+  async disenarCaja(s: Sesion, texto: string, actual?: Record<string, unknown>) {
+    if (!this.cliente) throw new HttpException('La IA aún no está configurada en este servidor.', HttpStatus.SERVICE_UNAVAILABLE);
+    const { limite, usadas } = await this.cupo(s);
+    if (usadas >= limite)
+      throw new HttpException(`Tu taller ya usó las ${limite} consultas de IA de hoy. Mañana se renueva el cupo, o puedes subir de plan en Ajustes.`, HttpStatus.TOO_MANY_REQUESTS);
+    let entrada = 0, salida = 0;
+    try {
+      const r = await this.cliente.beta.messages.create({
+        model: this.modelo,
+        max_tokens: 4000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: FORMATO_CAJA } },
+        system: GUIA_CAJA,
+        messages: [{ role: 'user', content: JSON.stringify(actual ? { pide: texto, cajaActual: actual, aviso: 'Si piden un cambio, parte de cajaActual.' } : { pide: texto }) }],
+      });
+      entrada = r.usage.input_tokens + (r.usage.cache_read_input_tokens ?? 0) + (r.usage.cache_creation_input_tokens ?? 0);
+      salida = r.usage.output_tokens;
+      const json = r.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('');
+      if (r.stop_reason !== 'end_turn' || !json) throw new HttpException('No pude armar esa caja. Prueba describiéndola de otra forma.', HttpStatus.UNPROCESSABLE_ENTITY);
+      return { ...limpiarCaja(JSON.parse(json) as Partial<CajaIA>), restantes: Math.max(0, limite - usadas - 1) };
+    } catch (e) {
+      if (e instanceof SyntaxError) throw new HttpException('La IA tuvo un problema. Intenta de nuevo.', HttpStatus.BAD_GATEWAY);
+      throw this.error(e);
+    } finally {
+      if (entrada || salida) await this.registrar(s.tallerId, entrada, salida);
+    }
   }
 
   private async cupo(s: Sesion) {
