@@ -472,6 +472,29 @@ export class CotizadorUso {
   @Column({ type: 'int', default: 0 }) usos: number;
 }
 
+/** Descargas de las aplicaciones públicas (generador de cajas) por visitante, herramienta y día. IP en hash. */
+@Entity('herramienta_uso')
+@Unique(['visitante', 'herramienta', 'fecha'])
+export class HerramientaUso {
+  @PrimaryGeneratedColumn() id: number;
+  @Column({ length: 64 }) visitante: string;
+  @Column({ length: 20 }) herramienta: string;
+  @Column({ type: 'date' }) fecha: string;
+  @Column({ type: 'int', default: 0 }) usos: number;
+}
+
+/** Diseños guardados del generador de cajas (los parámetros; las piezas se recalculan al abrir). */
+@Entity('disenos_caja')
+export class DisenoCaja {
+  @PrimaryGeneratedColumn() id: number;
+  @Index() @Column() tallerId: number;
+  @Column({ length: 80 }) nombre: string;
+  @Column({ type: 'json' }) datos: Record<string, unknown>;
+  @Column({ type: 'int', nullable: true }) usuarioId: number | null;
+  @CreateDateColumn() creadoEn: Date;
+  @UpdateDateColumn() actualizadoEn: Date;
+}
+
 export enum EstadoTurno {
   Abierto = 'abierto',
   Cerrado = 'cerrado',
@@ -711,6 +734,8 @@ export const ENTIDADES = [
   CajaTurno,
   CajaMovimiento,
   CotizadorUso,
+  HerramientaUso,
+  DisenoCaja,
   Taller,
   Sucursal,
   Usuario,

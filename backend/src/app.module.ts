@@ -16,6 +16,7 @@ import { CajaModule } from './caja/caja.module';
 import { ProduccionModule } from './produccion/produccion.module';
 import { EnlaceModule } from './enlace/enlace.module';
 import { FotosModule } from './fotos/fotos.module';
+import { HerramientasModule } from './herramientas/herramientas.module';
 import { CuentaModule } from './cuenta/cuenta.module';
 import { DocumentosModule } from './documentos/documentos.module';
 import { ENTIDADES, Sucursal, SuperAdmin, Taller, Usuario } from './entities';
@@ -58,6 +59,7 @@ import { OrganizacionModule } from './organizacion/organizacion.module';
     ProduccionModule,
     FotosModule,
     EnlaceModule,
+    HerramientasModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
