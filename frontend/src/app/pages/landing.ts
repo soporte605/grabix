@@ -254,6 +254,17 @@ const SUBLI: Preset[] = [
             </div>
           </a>
           <div class="flex flex-col gap-4">
+            <a routerLink="/aplicaciones/llaveros" class="group tarjeta flex flex-col overflow-hidden text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5 sm:flex-row lg:flex-col xl:flex-row">
+              <div class="relative flex items-center justify-center overflow-hidden bg-[#002150] p-4 sm:w-[44%] lg:w-auto xl:w-[44%]">
+                <div class="pointer-events-none absolute -right-10 -bottom-12 size-40 rounded-full bg-[#67be28] opacity-25 blur-3xl" aria-hidden="true"></div>
+                <img src="aplicaciones/llaveros.webp" width="640" height="380" loading="lazy" class="relative h-auto w-full max-w-[300px] drop-shadow-[0_14px_18px_rgba(0,0,0,.45)] transition-transform duration-300 group-hover:-translate-y-1" alt="Llaveros de nombre de MDF con letras encima">
+              </div>
+              <div class="flex flex-1 flex-col gap-2 p-5">
+                <div class="flex flex-wrap items-center gap-2"><h3>Llaveros de nombre</h3><span class="pill sec">Gratis</span></div>
+                <p class="text-[.94rem] text-tenue">Pega la lista de nombres, elige letra y forma, y descarga todas las piezas acomodadas. Con letras encima o grabadas.</p>
+                <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Diseñar llaveros<app-icono nombre="der" /></span>
+              </div>
+            </a>
             @for (x of proximas; track x.t) {
               <article class="tarjeta flex gap-3.5 p-5">
                 <span class="flex size-10 flex-none items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono [nombre]="x.i" /></span>
@@ -263,7 +274,7 @@ const SUBLI: Preset[] = [
                 </div>
               </article>
             }
-            <p class="px-1 text-sm text-tenue">Con tu cuenta, cada caja que diseñas se guarda y pasa a una cotización con el material y los minutos de corte ya calculados.</p>
+            <p class="px-1 text-sm text-tenue">Con tu cuenta las usas sin límite, la IA arma el diseño con solo describirlo y cada pedido pasa a una cotización con material y minutos de corte ya calculados.</p>
           </div>
         </div>
       </div>
@@ -514,7 +525,6 @@ export class Landing implements OnInit {
   proximas = [
     { i: 'inventario', t: 'Acomodo de piezas en la lámina', d: 'Sube tus diseños y ve cuántos caben y cuánto material sobra.' },
     { i: 'rayo', t: 'Tiempo y costo de corte', d: 'Calcula los minutos de máquina de un archivo y pásalos a tu cotización.' },
-    { i: 'promociones', t: 'Llaveros y letreros con nombre', d: 'Escribe los nombres y descarga todas las piezas listas para cortar.' },
   ];
   destacados = ['Enlace para tu cliente', 'Precios sugeridos con IA', 'Producción por etapas', 'Caja y cortes'];
   marcaPuntos = [

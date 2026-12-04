@@ -7,7 +7,7 @@ Documento de contexto para quien trabaje en el código, ya sea una persona o un 
 Grabix es un sistema por suscripción (SaaS) para talleres de **corte y grabado láser y sublimación**. Lo desarrolla Elikar Systems. Nació del taller del dueño (Prin3mex) y se vende a otros talleres.
 
 - **Landing:** https://grabix.elikarsystems.com. Tiene un cotizador gratuito como gancho: 3 cotizaciones por IP cada 30 días y luego invita a registrarse.
-- **Aplicaciones:** herramientas gratis en la landing que llevan a registrarse. Hoy: generador de cajas (`/aplicaciones/cajas`), 2 descargas por IP cada 30 días; con cuenta, sin límite en `/app/cajas` con diseños guardados y cotización.
+- **Aplicaciones:** herramientas gratis en la landing que llevan a registrarse. Hoy: generador de cajas (`/aplicaciones/cajas`) y llaveros de nombre (`/aplicaciones/llaveros`), 2 descargas por IP cada 30 días cada una; con cuenta, sin límite en `/app/cajas` y `/app/llaveros`, con diseño por IA (la IA llena los datos y el motor dibuja), cotización y, en cajas, diseños guardados.
 - **Sistema:** https://app.grabix.elikarsystems.com. Al registrarse empieza una prueba de 14 días y después se elige un plan.
 - **Usuarios:** el dueño del taller, su administrador, encargados de sucursal, vendedores de mostrador y personal de producción. Se usa mucho desde el **teléfono**.
 - **Idioma:** todo en español de México. Moneda `$` (MXN) y lada de WhatsApp 52, ambas configurables por taller.

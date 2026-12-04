@@ -28,6 +28,11 @@ class DisenarCajaDto {
   @IsOptional() @IsObject() actual?: Record<string, unknown>;
 }
 
+class DisenarLlaveroDto {
+  @IsString() @MinLength(4) @MaxLength(3000) texto: string;
+  @IsOptional() @IsObject() actual?: Record<string, unknown>;
+}
+
 @Controller('asistente')
 export class AsistenteController {
   constructor(private asistente: AsistenteService) {}
@@ -53,6 +58,11 @@ export class AsistenteController {
   @Post('disenar-caja') @HttpCode(200)
   disenarCaja(@Ses() s: Sesion, @Body() dto: DisenarCajaDto) {
     return this.asistente.disenarCaja(s, dto.texto, dto.actual);
+  }
+
+  @Post('disenar-llavero') @HttpCode(200)
+  disenarLlavero(@Ses() s: Sesion, @Body() dto: DisenarLlaveroDto) {
+    return this.asistente.disenarLlavero(s, dto.texto, dto.actual);
   }
 }
 
