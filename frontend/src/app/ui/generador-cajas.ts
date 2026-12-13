@@ -298,6 +298,12 @@ export class GeneradorCajas implements OnInit {
     this.descargado.emit({ formato, archivos: a.hojas.length });
   }
 
+  /** Hojas en SVG para llevarlas al acomodo de piezas. */
+  paraAcomodo(): { nombre: string; svg: string }[] {
+    const a = this.a(), nombre = this.descripcion();
+    return a.hojas.map((_, i) => ({ nombre: a.hojas.length > 1 ? `${nombre} · hoja ${i + 1}` : nombre, svg: svgHoja(a, i) }));
+  }
+
   private nombreArchivo() {
     const p = this.p(), r = this.r(), u = MM[p.unidad];
     const m = (n: number) => Math.round(n / u * (p.unidad === 'mm' ? 1 : 10)) / (p.unidad === 'mm' ? 1 : 10);

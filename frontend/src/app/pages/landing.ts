@@ -265,6 +265,14 @@ const SUBLI: Preset[] = [
                 <span class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Diseñar llaveros<app-icono nombre="der" /></span>
               </div>
             </a>
+            <a routerLink="/aplicaciones/acomodo" class="group tarjeta flex flex-col gap-4 p-4 text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-5">
+              <div class="w-full flex-none sm:w-[40%] sm:max-w-[190px] overflow-hidden rounded-lg bg-[#002150] p-2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" [innerHTML]="acomodoDemo" aria-hidden="true"></div>
+              <div class="flex min-w-0 flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2"><h3>Acomodo de piezas en la hoja</h3><span class="pill sec">Gratis</span></div>
+                <p class="text-[.94rem] text-tenue">Sube tus diseños SVG o DXF y ve cuántas hojas ocupas y cuánto material aprovechas.</p>
+                <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Acomodar mis piezas<app-icono nombre="der" /></span>
+              </div>
+            </a>
             @for (x of proximas; track x.t) {
               <article class="tarjeta flex gap-3.5 p-5">
                 <span class="flex size-10 flex-none items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono [nombre]="x.i" /></span>
@@ -535,13 +543,13 @@ export class Landing implements OnInit {
   ];
   /** Hoja de ejemplo hecha con el mismo generador que usa la herramienta. */
   hojaDemo = this.san.bypassSecurityTrustHtml(hojaEjemplo());
+  acomodoDemo = this.san.bypassSecurityTrustHtml(acomodoEjemplo());
   cajasPuntos = ['Sin tapa, cerrada, con tapa, con divisiones o cajón', 'Vista 3D que giras con el dedo', 'Archivo SVG o DXF en milímetros', 'Descríbela y la IA pone las medidas'];
   ejemplosIa = [
     { p: 'Caja con divisiones para 6 tazas, MDF de 3 mm', r: 'Listo: 27 × 18 × 10.5 cm por dentro, 6 compartimentos de 9 × 9 cm.' },
     { p: '20 llaveros de Ximena para sus XV, letra elegante y dorada', r: 'Listo: 20 llaveros en letra cursiva con letras doradas encima, en 2 hojas.' },
   ];
   proximas = [
-    { i: 'inventario', t: 'Acomodo de piezas en la lámina', d: 'Sube tus diseños y ve cuántos caben y cuánto material sobra.' },
     { i: 'rayo', t: 'Tiempo y costo de corte', d: 'Calcula los minutos de máquina de un archivo y pásalos a tu cotización.' },
   ];
   destacados = ['Enlace para tu cliente', 'Precios sugeridos con IA', 'Producción por etapas', 'Caja y cortes'];
@@ -731,4 +739,19 @@ export class Landing implements OnInit {
     this.preset.set(i);
     this.e.update((x) => ({ ...x, ...this.presets()[i].valores }));
   }
+}
+
+/** Dibujo fijo de piezas acomodadas para la tarjeta de la landing. */
+function acomodoEjemplo() {
+  const estrella = (cx: number, cy: number, r: number, g = 0) => Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + g + (i * Math.PI) / 5, rr = i % 2 ? r * 0.42 : r;
+    return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+  const p: string[] = [];
+  p.push('<rect x="6" y="6" width="96" height="48" rx="7" fill="#d9bb8f" stroke="#3f7a16" stroke-width="1.4"/><circle cx="16" cy="16" r="2.5" fill="#f3e6d3" stroke="#3f7a16" stroke-width="1.2"/><circle cx="92" cy="16" r="2.5" fill="#f3e6d3" stroke="#3f7a16" stroke-width="1.2"/>');
+  p.push('<rect x="6" y="58" width="96" height="48" rx="7" fill="#d9bb8f" stroke="#3f7a16" stroke-width="1.4"/><circle cx="16" cy="68" r="2.5" fill="#f3e6d3" stroke="#3f7a16" stroke-width="1.2"/><circle cx="92" cy="68" r="2.5" fill="#f3e6d3" stroke="#3f7a16" stroke-width="1.2"/>');
+  for (let i = 0; i < 4; i++) p.push(`<circle cx="${128 + (i % 2) * 46}" cy="${29 + Math.floor(i / 2) * 46}" r="21" fill="#d9bb8f" stroke="#3f7a16" stroke-width="1.4"/><circle cx="${128 + (i % 2) * 46}" cy="${29 + Math.floor(i / 2) * 46}" r="8" fill="#f3e6d3" stroke="#3f7a16" stroke-width="1.2"/>`);
+  const st = [[221, 27, 0], [252, 37, Math.PI], [283, 27, 0], [221, 78, Math.PI], [252, 68, 0], [283, 78, Math.PI], [128, 130, 0], [159, 120, Math.PI], [190, 130, 0]];
+  for (const [x, y, g] of st) p.push(`<polygon points="${estrella(x, y, 18, g)}" fill="#d9bb8f" stroke="#3f7a16" stroke-width="1.4"/>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 160"><rect width="304" height="160" rx="4" fill="#f3e6d3"/>${p.join('')}</svg>`;
 }

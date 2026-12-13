@@ -18,6 +18,7 @@ export const QUE_HACE: Record<string, string> = {
   inventario: 'Insumos, productos con receta y servicios, con su costo y existencia.',
   cajas: 'Diseña cajas para láser, descarga el archivo de corte y cotízalas.',
   llaveros: 'Llaveros de nombre en MDF o acrílico, con IA, vista 3D y archivo de corte.',
+  acomodo: 'Sube tus piezas SVG o DXF y acomódalas en la tabla para gastar menos material.',
   clientes: 'Tu cartera de clientes y lo que cada uno te ha comprado.',
   compras: 'Lo que compras a proveedores: suma inventario y actualiza tu costo.',
   cortes: 'Cada turno de caja: apertura, cobros, entradas y salidas, y si cuadró el efectivo.',

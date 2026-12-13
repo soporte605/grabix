@@ -1,5 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { llevarAlAcomodo } from '../ui/generador-acomodo';
 import { Api } from '../core/api.service';
 import { PublicoService } from '../core/publico.service';
 import { GeneradorLlaveros } from '../ui/generador-llaveros';
@@ -45,7 +46,10 @@ interface Cupo { usos: number; limite: number; restantes: number; permitido?: bo
         }
       </div>
 
-      <app-generador-llaveros [antesDeDescargar]="permiso" (descargado)="listo()">
+      <app-generador-llaveros #gen [antesDeDescargar]="permiso" (descargado)="listo()">
+        <p bajo-descarga class="-mt-1 text-sm">
+          <button type="button" class="inline-flex items-center gap-1.5 font-semibold text-marca hover:underline" (click)="alAcomodo()"><app-icono nombre="acomodo" />Juntar con otras piezas en la misma hoja</button>
+        </p>
         <p bajo-descarga class="-mt-1 text-sm text-tenue">
           ¿Te piden llaveros para eventos? Con Grabix la IA arma el pedido con solo describirlo y lo conviertes en cotización con tu precio en un toque.
           <a routerLink="/registro">Pruébalo {{ diasPrueba() }} días gratis</a>.
@@ -111,6 +115,17 @@ interface Cupo { usos: number; limite: number; restantes: number; permitido?: bo
   `,
 })
 export class AplicacionLlaveros implements OnInit {
+  private router = inject(Router);
+  gen = viewChild<GeneradorLlaveros>('gen');
+
+  /** Lleva las piezas al acomodo para juntarlas con otros diseños. */
+  alAcomodo() {
+    const g = this.gen();
+    if (!g) return;
+    llevarAlAcomodo(g.paraAcomodo());
+    void this.router.navigate(['/aplicaciones/acomodo']);
+  }
+
   private api = inject(Api);
   private pub = inject(PublicoService);
   cupo = signal<Cupo | null>(null);
