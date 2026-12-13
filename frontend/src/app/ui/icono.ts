@@ -54,6 +54,7 @@ const P: Record<string, string> = {
   pantalla: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
   cajas: '<path d="M3 9h18v11H3z"/><path d="M2 5h20v4H2z"/><path d="M3 12h2.5v3H3M21 12h-2.5v3H21M9 13h6"/>',
   acomodo: '<rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M6.5 7.5h5v4h-5zM14 7.5l3.5 3.5L14 14.5zM6.5 14.5h4.5v2.5H6.5z"/>',
+  taza: '<path d="M4.5 8h12v8.5a3.5 3.5 0 0 1-3.5 3.5H8a3.5 3.5 0 0 1-3.5-3.5z"/><path d="M16.5 10.5h1.2a2.8 2.8 0 0 1 0 5.6h-1.2M8 4.5c0 1 1 1 1 2M12 4.5c0 1 1 1 1 2"/>',
   llavero: '<circle cx="7.5" cy="7.5" r="3.5"/><path d="M10 10l3 3"/><rect x="11.5" y="11.5" width="9" height="9" rx="2.5"/><path d="M14.5 16h3"/>',
   girar: '<path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/>',
   produccion: '<path d="M4 20h16M6 20V10l4 3V10l4 3V6l4 3v11"/>',

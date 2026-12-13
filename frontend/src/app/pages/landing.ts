@@ -273,6 +273,16 @@ const SUBLI: Preset[] = [
                 <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Acomodar mis piezas<app-icono nombre="der" /></span>
               </div>
             </a>
+            <a routerLink="/aplicaciones/tazas" class="group tarjeta flex flex-col gap-4 p-4 text-tinta no-underline shadow-caja transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-5">
+              <div class="relative flex w-full flex-none items-center justify-center overflow-hidden rounded-lg bg-[#002150] p-2 sm:w-[40%] sm:max-w-[190px]">
+                <img src="aplicaciones/tazas.webp" width="480" height="400" loading="lazy" class="h-auto w-full max-w-[220px] drop-shadow-[0_10px_14px_rgba(0,0,0,.45)]" alt="Taza sublimada con un diseño en vista 3D">
+              </div>
+              <div class="flex min-w-0 flex-col gap-1.5">
+                <div class="flex flex-wrap items-center gap-2"><h3>Simulador de tazas sublimadas</h3><span class="pill sec">Gratis</span></div>
+                <p class="text-[.94rem] text-tenue">Mira tu diseño puesto en la taza y revisa que no quede manchado en el asa ni en las orillas, en plancha u horno.</p>
+                <span class="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-marca">Probar mi diseño<app-icono nombre="der" /></span>
+              </div>
+            </a>
             @for (x of proximas; track x.t) {
               <article class="tarjeta flex gap-3.5 p-5">
                 <span class="flex size-10 flex-none items-center justify-center rounded-xl bg-marca-suave text-[1.2rem] text-marca"><app-icono [nombre]="x.i" /></span>
