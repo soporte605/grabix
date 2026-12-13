@@ -2,6 +2,10 @@
 
 Cambios de Grabix, del más reciente al más antiguo. Entre paréntesis va el commit, en la rama `mejoras-interfaz-seguridad` (PR #1). El contexto del proyecto está en [`docs/PROYECTO.md`](docs/PROYECTO.md).
 
+## 2026-12-13
+
+- **Aplicaciones: acomodo de piezas en la hoja.** Página pública `/aplicaciones/acomodo` (2 descargas por visitante cada 30 días, `ACOMODO_LIMITE`) y `/app/acomodo` en el menú, sin límite y con *Cotizar* (hojas completas o material usado + 15% de merma, minutos de corte con la tarifa del taller y margen). Se suben varios SVG o DXF (líneas, polilíneas con curvas, círculos, arcos, elipses y splines; los tramos sueltos se unen), cada archivo con copias, *Separar en piezas* y unidad del dibujo. Rojo es corte; otros colores de línea quedan como marcado y los rellenos como grabado, dentro de su pieza. Acomoda con la forma real de cada pieza (cuadrícula fina, primer lugar libre arriba a la izquierda), con separación, orilla, giros (no, 90°, 45°) y piezas chicas dentro de los huecos. Muestra hojas, % aprovechado por hoja, largo de corte y la tira libre de la última hoja; descarga una hoja por archivo en SVG o DXF (capas CORTE, MARCADO y GRABADO). Los generadores de cajas y llaveros tienen *Acomodar en hoja* / *Juntar con otras piezas*. Motor en `frontend/src/app/core/acomodo.ts`. La tarjeta "Muy pronto" de la landing ahora lleva a la herramienta.
+
 ## 2026-12-04
 
 - **Llaveros: plantilla para pegar las letras.** Con *Letras encima* hay una casilla opcional *Agregar plantilla para pegar las letras*: suma a la hoja de letras una pieza por nombre con la silueta de la base y el nombre calado (0.2 mm de holgura). Se pone sobre la base, se meten las letras en los huecos, se pegan y se quita. Las letras y la base quedan como antes (separadas).

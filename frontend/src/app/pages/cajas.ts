@@ -10,6 +10,7 @@ import { SesionService } from '../core/sesion.service';
 import { GeneradorCajas } from '../ui/generador-cajas';
 import { Hoja } from '../ui/hoja';
 import { Icono } from '../ui/icono';
+import { llevarAlAcomodo } from '../ui/generador-acomodo';
 
 interface DisenoCaja { id: number; nombre: string; datos: ParamsCaja; actualizadoEn: string }
 
@@ -29,6 +30,7 @@ interface DisenoCaja { id: number; nombre: string; datos: ParamsCaja; actualizad
       <div class="fila">
         <button class="btn" (click)="verLista.set(true)"><app-icono nombre="inventario" />Mis diseños @if (disenos().length) { <span class="pill acc">{{ disenos().length }}</span> }</button>
         <button class="btn" (click)="abrirGuardar()"><app-icono nombre="ok" />Guardar</button>
+        <button class="btn" (click)="alAcomodo()"><app-icono nombre="acomodo" />Acomodar en hoja</button>
         @if (puedeCotizar()) { <button class="btn pri" (click)="abrirCotizar()" [disabled]="!!gen.r().errores.length"><app-icono nombre="cotizaciones" />Cotizar</button> }
       </div>
     </div>
@@ -258,6 +260,14 @@ export class Cajas implements OnInit {
     if (!g) return;
     this.verCotizar.set(false);
     void this.router.navigate(['/app/cotizaciones/nueva'], { state: { renglon: { descripcion: g.descripcion(), cantidad: c.cantidad, precio: c.precio } } });
+  }
+
+  /** Lleva las hojas de este diseño al acomodo para juntarlas con otras piezas. */
+  alAcomodo() {
+    const g = this.gen();
+    if (!g) return;
+    llevarAlAcomodo(g.paraAcomodo());
+    void this.router.navigate(['/app/acomodo']);
   }
 
   $ = (n: number) => dinero(n, this.s.moneda());

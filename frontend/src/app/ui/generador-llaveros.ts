@@ -304,6 +304,12 @@ export class GeneradorLlaveros implements OnInit {
     try { localStorage.setItem(CLAVE, JSON.stringify(this.p())); } catch { /* sin almacenamiento */ }
   }
 
+  /** Hojas en SVG para llevarlas al acomodo de piezas. */
+  paraAcomodo(): { nombre: string; svg: string }[] {
+    const a = this.a();
+    return a.hojas.map((_, i) => ({ nombre: `Llaveros · ${this.nombreHoja(i)}`, svg: svgLlaveros(a, i) }));
+  }
+
   async descargar() {
     const formato = this.formato();
     const permiso = this.antesDeDescargar();

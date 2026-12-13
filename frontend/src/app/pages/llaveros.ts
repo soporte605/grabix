@@ -9,6 +9,7 @@ import { SesionService } from '../core/sesion.service';
 import { GeneradorLlaveros } from '../ui/generador-llaveros';
 import { Hoja } from '../ui/hoja';
 import { Icono } from '../ui/icono';
+import { llevarAlAcomodo } from '../ui/generador-acomodo';
 
 /** Generador de llaveros dentro de Grabix: sin límite, con IA y cotización. */
 @Component({
@@ -23,9 +24,10 @@ import { Icono } from '../ui/icono';
           <p>Escribe los nombres, elige letra y forma, y descarga el archivo de corte</p>
         </div>
       </div>
-      @if (puedeCotizar()) {
-        <div class="fila"><button class="btn pri" (click)="abrirCotizar()" [disabled]="!!gen.r().errores.length"><app-icono nombre="cotizaciones" />Cotizar</button></div>
-      }
+      <div class="fila">
+        <button class="btn" (click)="alAcomodo()"><app-icono nombre="acomodo" />Acomodar en hoja</button>
+        @if (puedeCotizar()) { <button class="btn pri" (click)="abrirCotizar()" [disabled]="!!gen.r().errores.length"><app-icono nombre="cotizaciones" />Cotizar</button> }
+      </div>
     </div>
 
     <form class="tarjeta mb-4 flex flex-col gap-2.5 p-3.5 sm:p-4" (submit)="$event.preventDefault(); crearConIA()">
@@ -166,6 +168,14 @@ export class Llaveros implements OnInit {
     const nombres = g.r().llaveros.map((l) => l.texto);
     const desc = `${g.descripcion()}${nombres.length ? `. Nombres: ${nombres.slice(0, 30).join(', ')}${nombres.length > 30 ? '…' : ''}` : ''}`;
     void this.router.navigate(['/app/cotizaciones/nueva'], { state: { renglon: { descripcion: desc.slice(0, 500), cantidad: c.cantidad, precio: c.precio } } });
+  }
+
+  /** Lleva las hojas de este diseño al acomodo para juntarlas con otras piezas. */
+  alAcomodo() {
+    const g = this.gen();
+    if (!g) return;
+    llevarAlAcomodo(g.paraAcomodo());
+    void this.router.navigate(['/app/acomodo']);
   }
 
   $ = (n: number) => dinero(n, this.s.moneda());

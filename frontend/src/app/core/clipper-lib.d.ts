@@ -3,7 +3,7 @@ declare module 'clipper-lib' {
   type Path = IntPoint[];
   type Paths = Path[];
   interface PolyNode { Contour(): Path; Childs(): PolyNode[]; IsHole(): boolean }
-  // Biblioteca sin tipos oficiales: solo lo que usa el generador de llaveros.
+  // Biblioteca sin tipos oficiales: solo lo que usan los generadores (llaveros y acomodo).
   const ClipperLib: {
     Clipper: {
       new (): { AddPaths(p: Paths, t: number, cerrado: boolean): boolean; Execute(c: number, sol: Paths | PolyNode, f1: number, f2: number): boolean };
@@ -14,8 +14,8 @@ declare module 'clipper-lib' {
     PolyType: { ptSubject: number; ptClip: number };
     ClipType: { ctUnion: number; ctDifference: number; ctIntersection: number };
     PolyFillType: { pftNonZero: number; pftEvenOdd: number };
-    JoinType: { jtRound: number };
-    EndType: { etClosedPolygon: number };
+    JoinType: { jtRound: number; jtMiter: number };
+    EndType: { etClosedPolygon: number; etOpenRound: number };
   };
   export default ClipperLib;
 }
