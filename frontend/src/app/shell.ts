@@ -26,6 +26,7 @@ const MENU: Item[] = [
   { ruta: 'cajas', texto: 'Generador de cajas', icono: 'cajas', roles: TODOS },
   { ruta: 'llaveros', texto: 'Llaveros de nombre', icono: 'llavero', roles: TODOS },
   { ruta: 'acomodo', texto: 'Acomodo en hoja', icono: 'acomodo', roles: TODOS },
+  { ruta: 'tazas', texto: 'Simulador de tazas', icono: 'taza', roles: TODOS },
   { ruta: 'clientes', texto: 'Clientes', icono: 'clientes', roles: [...COSTOS, 'vendedor'] },
   { ruta: 'compras', texto: 'Compras', icono: 'compras', roles: COSTOS },
   { ruta: 'cortes', texto: 'Cortes de caja', icono: 'cortes', roles: [...COSTOS, 'vendedor'] },
