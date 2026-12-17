@@ -33,7 +33,9 @@ services:
       DB_NAME: ${DB_NAME:-grabix}
       DB_USER: ${DB_USER:-grabix}
       DB_PASSWORD: ${DB_PASSWORD:-grabix}
-      DB_SYNC: ${DB_SYNC:-true}
+      # Migraciones al arrancar, igual que en producción. DB_SYNC=true solo para una base desechable.
+      DB_SYNC: ${DB_SYNC:-false}
+      DB_MIGRAR: ${DB_MIGRAR:-true}
       JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto}
       PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
       PAGOS_MODO: ${PAGOS_MODO:-demo}

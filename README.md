@@ -29,7 +29,7 @@ Al registrarte puedes marcar "Cargar datos de ejemplo" para ver la app con infor
 ```bash
 docker compose up -d db                       # solo MySQL
 docker compose up -d mailpit                  # bandeja de correos en :8025 (SMTP en :1025, ver nota)
-cd backend && npm install && DB_PORT=3307 DB_SYNC=true PAGOS_MODO=demo npm run start:dev
+cd backend && npm install && DB_PORT=3307 PAGOS_MODO=demo npm run start:dev
 cd frontend && npm install && npm start       # http://localhost:4200 (proxy a la API en :3000)
 ```
 
@@ -40,6 +40,25 @@ Prueba de punta a punta de la API (registro, correos, cotización, venta, invent
 ```bash
 node scripts/smoke.mjs http://localhost:8080/api http://localhost:8025
 ```
+
+## Base de datos y migraciones
+
+El esquema vive en `backend/src/migrations`. Al arrancar, la API aplica las migraciones que falten (tabla `migraciones`), en desarrollo y en producción. `DB_SYNC` está apagado.
+
+Cuando cambies una entidad (`backend/src/entities`):
+
+```bash
+cd backend
+npm run migracion:generar -- src/migrations/NombreDelCambio   # compara entidades vs. tu base local y escribe el SQL
+npm run migracion:correr      # la aplica (o simplemente reinicia la API)
+npm run migracion:revertir    # deshace la última
+npm run migracion:ver         # lista aplicadas y pendientes
+npm run migracion:pendiente   # muestra el SQL que falta para que la base coincida con las entidades
+```
+
+Usan las mismas variables `DB_*` que la API (por ejemplo `DB_PORT=3307` con el MySQL de Docker). Revisa el archivo generado antes de subirlo: si renombraste una columna, TypeORM la borra y la vuelve a crear, y eso pierde los datos; cámbialo a mano por un `RENAME COLUMN`.
+
+La primera migración (`Inicial`) es el esquema completo. En una base que ya existía no hace nada y solo queda anotada; en una base vacía crea todas las tablas. No se puede revertir.
 
 ## Cómo está organizado
 
@@ -123,6 +142,5 @@ Mínimo 8 caracteres, con letras y números, que no sea una muy común ni conten
 Los colores del PDF se ajustan con `PDF_COLOR_ACENTO` y `PDF_COLOR_SECUNDARIO`.
 
 ## Antes de producción
-- `DB_SYNC=false` y migraciones de TypeORM.
 - `JWT_SECRET` largo y aleatorio; `PUBLIC_URL` con tu dominio y HTTPS (por ejemplo, Nginx/Caddy con Let's Encrypt delante del contenedor `web`).
 - Respaldos automáticos del volumen `datos` de MySQL.
